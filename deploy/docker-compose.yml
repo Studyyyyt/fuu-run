@@ -1,0 +1,110 @@
+# ============================================
+# 福U跑腿 - Docker Compose 部署配置
+# 用法：docker compose up -d
+# 注意：请先配置 .env 文件，再启动服务
+# ============================================
+
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: fuu-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 文件中设置 MYSQL_PASSWORD}
+      MYSQL_DATABASE: fuudb
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_0900_ai_ci
+      TZ: Asia/Shanghai
+    ports:
+      # 生产环境建议改为 "127.0.0.1:3306:3306"，避免暴露到外网
+      - "3306:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+      # 数据库初始化脚本，首次启动时自动执行
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - fuu-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: fuu-redis
+    restart: always
+    # 如需设置密码，取消下面注释
+    # command: redis-server --requirepass ${REDIS_PASSWORD:-}
+    ports:
+      # 生产环境建议改为 "127.0.0.1:6379:6379"
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - fuu-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # 后端服务
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: fuu-backend
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 文件中设置 MYSQL_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?请在 .env 文件中设置 JWT_SECRET_KEY}
+      WX_APPID: ${WX_APPID:-}
+      WX_SECRET: ${WX_SECRET:-}
+      WX_PAY_APPID: ${WX_PAY_APPID:-}
+      WX_PAY_MCHID: ${WX_PAY_MCHID:-}
+      WX_PAY_APIV3KEY: ${WX_PAY_APIV3KEY:-}
+      AMAP_KEY: ${AMAP_KEY:-}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASS: ${EMAIL_PASS:-}
+      JAVA_OPTS: "-Xms512m -Xmx1024m -Djava.security.egd=file:/dev/./urandom"
+    ports:
+      - "8081:8081"
+      - "4400:4400"
+    volumes:
+      - ./data/logs/backend:/app/logs
+      - ./cert:/app/cert:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fuu-network
+
+  # 前端服务（Nginx）
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: fuu-frontend
+    restart: always
+    ports:
+      - "8000:80"
+    volumes:
+      - ./data/logs/nginx:/var/log/nginx
+    depends_on:
+      - backend
+    networks:
+      - fuu-network
+
+networks:
+  fuu-network:
+    driver: bridge
