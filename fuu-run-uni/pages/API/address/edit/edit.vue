@@ -136,7 +136,7 @@
 				form.isDefault = form.isDefault ? 1 : 0
 				this.btnLoading = true
 				putEditAddress(form).then(res => {
-					console.log(res);
+
 					form.isDefault = form.isDefault == 1 ? true : false
 					this.showSuccess('修改成功')
 			
@@ -154,7 +154,7 @@
 				let that = this
 				this.userInfo = this.$store.state.userInfo;
 				getAddressById(options.addressId).then(res => {
-					console.log(res);
+
 					let address = res.data
 					that.submitForm = address
 					that.submitForm.isDefault = address.isDefault == 1 ? true : false
@@ -165,37 +165,27 @@
 			},
 			chooseLocation(){
 				let that = this
-				if(this.submitForm.lat == '') {
-					uni.chooseLocation({
-						success(res) {
-							console.log(res);
-							that.submitForm.title = res.name
-							that.submitForm.lat = res.latitude
-							that.submitForm.lon = res.longitude
-						},
-						fail(e) {
-							console.log(e);
-						}
-					})
+				let params = {}
+				// 已存在有效经纬度时传入，避免传 null 导致腾讯地图 SDK 报经纬度不合法
+				if (this.submitForm.lat !== '' && this.submitForm.lat !== null && this.submitForm.lon !== '' && this.submitForm.lon !== null && !isNaN(this.submitForm.lat) && !isNaN(this.submitForm.lon)) {
+					params.latitude = Number(this.submitForm.lat)
+					params.longitude = Number(this.submitForm.lon)
 				}
-				else {
-					uni.chooseLocation({
-						latitude:this.submitForm.lat || null,
-						longitude:this.submitForm.lon || null,
-						success(res) {
-							console.log(res);
-							that.submitForm.title = res.name
-							that.submitForm.lat = res.latitude
-							that.submitForm.lon = res.longitude
-						},
-						fail(e) {
-							console.log(e);
-						}
-					})
-				}
+				uni.chooseLocation({
+					...params,
+					success(res) {
+
+						that.submitForm.title = res.name
+						that.submitForm.lat = res.latitude
+						that.submitForm.lon = res.longitude
+					},
+					fail(e) {
+
+					}
+				})
 			},
 			addressClose(e){
-				console.log(e);
+
 				let str = e.data.addressStr
 				let region1 = e.data.province.name
 				let region2 = e.data.city.name
@@ -206,7 +196,7 @@
 				this.submitForm.lon = lon
 			},
 			addressChange(e) {
-				console.log(e);
+
 				if(e.value.type == 0) {
 					this.queryRegionChildren(e.value.id)
 				}
@@ -221,7 +211,7 @@
 					type:0,
 					parentId:null
 				}).then(res => {
-					console.log(res);
+
 					this.province = res.data
 				})
 			},
@@ -231,7 +221,7 @@
 					type:1,
 					parentId:parentId
 				}).then(res => {
-					console.log(res);
+
 					this.city = res.data
 				})
 			},

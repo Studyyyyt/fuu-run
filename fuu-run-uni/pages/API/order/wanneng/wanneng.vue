@@ -242,7 +242,6 @@
 				btnSubmitLoading:false,
 				btnFileLoading:false,
 				defaultFileList: [], // 文件列表
-				defaultFileList: [], // 文件列表
 				defaultImageList: [], // 图片列表
 				totalPrice:'--',
 				uploadUrl:upload_url,
@@ -441,15 +440,15 @@
 				  return fileTypes.unknown.icon
 			},
 			viewFile(item) {
-				console.log(item);
+
 				uni.openDocument({
 				  filePath: item.path,
 				  showMenu: true,
 				  success: function (res) {
-				    console.log('打开文档成功');
+
 				  },
 				  fail(err) {
-				  	console.log(err);
+
 					uni.showToast({
 						title:"文件打开失败",
 						icon:'none'
@@ -473,7 +472,7 @@
 					count:5-fileList.length,
 					type:"file",
 					success:res => {
-						console.log(res);
+
 						let tempFiles = res.tempFiles
 						for (var i = 0; i < tempFiles.length; i++) {
 							let item = tempFiles[i]
@@ -503,7 +502,7 @@
 								},
 								header:that.headers,
 								success(upRes) {
-									console.log(upRes);
+
 									let data = JSON.parse(upRes.data)
 									data = data.data
 									
@@ -544,7 +543,7 @@
 				    tmplIds: [SUBSCRIBE_ID],
 				    complete() {
 				    	postSubmitOrder(form).then(res => {
-				    		console.log(res);
+
 				    		uni.requestPayment({
 				    			timeStamp: res.data.timeStamp, // 时间戳
 				    			nonceStr: res.data.nonceStr, // 随机字符串
@@ -552,7 +551,7 @@
 				    			signType: res.data.signType, // 签名算法
 				    			paySign: res.data.paySign, // 签名
 				    			success: function (response) {
-				    				console.log('支付成功',response);
+
 				    				that.showSuccess("支付成功")
 				    				setTimeout(() => {
 				    					// 业务逻辑。。。
@@ -563,7 +562,7 @@
 				    				
 				    			},
 				    			fail: function (err) {
-				    				console.log('支付失败',err);
+
 				    				that.showDanger("支付失败")
 				    				setTimeout(() => {
 				    					// 业务逻辑。。。
@@ -598,8 +597,8 @@
 			cacurlatePrice() {
 				let additionalAmount = Number(this.submitForm.additionalAmount)
 				let floorPrice = Number(this.currCommunity.floorPrice)
-				console.log(additionalAmount);
-				console.log(floorPrice);
+
+
 				let totalPrice = (additionalAmount + floorPrice).toFixed(2);
 				this.totalPrice = totalPrice
 			},
@@ -634,7 +633,7 @@
 				if (value.startsWith(".")) {
 				value = "0" + value; // 如果以小数点开头，补全前导0
 				}
-				console.log(value);
+
 				// 更新格式化后的值
 				this.submitForm.additionalAmount = value;
 				this.currAttachMoney = value
@@ -643,7 +642,7 @@
 				
 			},
 			onTimedConfirm(e) {
-				console.log(e);
+
 				let day = e.selectedOptions[2].value
 				let hour = e.selectedOptions[3].value
 				let minute = e.selectedOptions[4].value
@@ -703,19 +702,14 @@
 				this.showEndAddressPopup = true;
 			},
 			toAddAddress(type) {
-				let data = null
-				if(type == 'start') {
-					data = JSON.stringify(this.submitForm.startAddress)
-				}
-				else {
-					data = JSON.stringify(this.submitForm.endAddress)
-				}
+				let data = this.submitForm[type + 'Address']
+				data = data ? JSON.stringify(data) : '{}'
 				uni.navigateTo({
 					url:'/pages/API/address/add/add?data=' + data + '&type=' + type
 				})
 			},
 			selectedStartAddress(prevExistAdd,nowExistAdd,arr) {
-				if(nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.endAddress.title + '-' +  this.submitForm.endAddress.detail) {
+				if(this.submitForm.endAddress && nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.endAddress.title + '-' +  this.submitForm.endAddress.detail) {
 				this.showWarning("取送地址不能相同")
 					return
 				}
@@ -724,14 +718,14 @@
 					name:nowExistAdd.name,
 					phone:nowExistAdd.phone,
 					title:nowExistAdd.provinceName,
-					detail:nowExistAdd.addressDetail.startsWith('-') ? nowExistAdd.addressDetail.slice(1) : str,
+					detail:nowExistAdd.addressDetail.startsWith('-') ? nowExistAdd.addressDetail.slice(1) : nowExistAdd.addressDetail,
 					lat:nowExistAdd.lat,
 					lon:nowExistAdd.lon
 				}
 				
 			},
 			selectedEndAddress(prevExistAdd,nowExistAdd,arr) {
-				if(nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.startAddress.title + '-' +  this.submitForm.startAddress.detail) {
+				if(this.submitForm.startAddress && nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.startAddress.title + '-' +  this.submitForm.startAddress.detail) {
 					this.showWarning("取送地址不能相同")
 					return
 				}
@@ -739,7 +733,7 @@
 					name:nowExistAdd.name,
 					phone:nowExistAdd.phone,
 					title:nowExistAdd.provinceName,
-					detail:nowExistAdd.addressDetail.startsWith('-') ? nowExistAdd.addressDetail.slice(1) : str,
+					detail:nowExistAdd.addressDetail.startsWith('-') ? nowExistAdd.addressDetail.slice(1) : nowExistAdd.addressDetail,
 					lat:nowExistAdd.lat,
 					lon:nowExistAdd.lon
 				}
@@ -754,7 +748,7 @@
 					serviceType:this.submitForm.serviceType,
 					category:this.currCategory
 				}).then(res => {
-					console.log(res);
+
 					this.tagList.unshift(...res.data)
 				}).catch(err => {
 					this.showWarning(err)
@@ -762,7 +756,7 @@
 			},
 			getAddresses() {
 				getListAddress().then(res => {
-					console.log(res);
+
 					let rows = res.data
 					this.startAddressList = this.mapFields(rows)
 					this.endAddressList = this.mapFields(rows)
@@ -772,7 +766,7 @@
 			},
 			imageClick(file) {
 				file = file.fileItem
-				console.log(file);
+
 				let imgsArray = [];
 				imgsArray[0] = file.url;
 				uni.previewImage({
@@ -781,7 +775,7 @@
 				});
 			},
 			oversize(files) {
-				console.log(files);
+
 				this.showWarning('文件大小超出5MB')
 			},
 			uploadDelete(e) {
@@ -789,7 +783,7 @@
 				this.ossList.splice(index, 1)
 			},
 			uploadSuccess(e) {
-				console.log(e);
+
 				let data = e.data.data
 				data = JSON.parse(data)
 				let ossId = data.data.ossId
@@ -797,7 +791,7 @@
 			},
 
 			onWeightChange(e) {
-				console.log(e);
+
 				if (e == 2) {
 					this.submitForm.weight = '小于2KG'
 				} else if (e == 20) {

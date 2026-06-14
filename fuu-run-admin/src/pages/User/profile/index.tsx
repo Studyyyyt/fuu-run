@@ -391,16 +391,12 @@ const LoginLogs: React.FC = () => {
     },
   ];
 
-  // 这里应该从API获取登录日志数据
-  const data = [
-    {
-      key: '1',
-      loginTime: '2024-03-20 14:30:00',
-      ip: '192.168.1.1',
-      location: '北京市',
-      deviceType: 'PC',
-    },
-  ];
+  // TODO: 从API获取登录日志数据
+  const data: any[] = [];
+
+  if (data.length === 0) {
+    return <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>暂无登录日志</div>;
+  }
 
   return <Table columns={columns} dataSource={data} />;
 };

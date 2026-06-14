@@ -45,12 +45,12 @@
 					wx.showActionSheet({
 						itemList: ['我的发布', '我的接单'],  //按钮的文字数组，数组长度最大为 6
 						  success(res) {
-							console.log(res)
+
 							uni.setStorageSync("orderDefaultShow",res.tapIndex == 0 ? '我的发布' : '我的接单')
 							that.orderDefaultShow = res.tapIndex == 0 ? '我的发布' : '我的接单'
 						  },
 						  fail(res) {
-							console.log(res.errMsg)
+
 						  }
 					})
 				}

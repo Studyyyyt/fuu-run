@@ -62,7 +62,7 @@
 							<image class="nut-icon" src="/static/icons/start.png"></image>
 						</template>
 					</nut-cell>
-					<nut-cell :title="item.endAddress.title+''+item.endAddress.detail">
+					<nut-cell v-if="item.endAddress != null" :title="item.endAddress.title+''+item.endAddress.detail">
 						<template #icon>
 							<image class="nut-icon" src="/static/icons/end.png"></image>
 						</template>
@@ -188,7 +188,7 @@
 		},
 
 		onLoad() {
-			console.log(safeAreaInsets);
+
 			
 			this.skeletonLoading = true
 			this.initDate()
@@ -201,8 +201,9 @@
 			}
 		},
 		onPullDownRefresh() {
-			// this.resizePage()
-			// this.getList()
+			this.resizePage()
+			this.getList()
+			uni.stopPullDownRefresh()
 		},
 		methods: {
 			toDetail(id) {
@@ -228,7 +229,7 @@
 				this.getList()
 			},
 			chooseStatus(e) {
-				console.log(e); 
+				void 0; 
 				this.queryParams.status = e
 				this.resizePage()
 				this.skeletonLoading = true
@@ -242,13 +243,13 @@
 			},
 			closeDate() {
 				this.dateVisible = false
-				console.log(this.date);
+
 				this.queryParams.beginTime = this.date[0]+' 00:00:00'
 				this.queryParams.endTime = this.date[1]+' 00:00:00'
 				let formattedEndTime = this.date[1].split('-').slice(1).join('-');
 				this.dateText = this.date[0] + '至' + formattedEndTime
 				this.resizePage()
-				console.log(222);
+
 				this.getList()
 			},
 		
@@ -257,7 +258,7 @@
 				if (key == '0') this.queryParams.orderOrTake = 0
 				if (key == '1') this.queryParams.orderOrTake = 1
 				this.resizePage()
-				console.log(111);
+
 				this.getList()
 			},
 			initData() {
@@ -294,7 +295,7 @@
 
 				this.date[0] = this.getDate(-7)
 				this.date[1] = this.getDate(0)
-				console.log(this.date);
+
 			},
 			getDate(daysOffset) {
 				const date = new Date();
@@ -310,7 +311,7 @@
 			},
 			getList() {
 				getListOrderUser(this.queryParams).then(res => {
-					console.log(res);
+
 					this.total = res.total
 					let data = res.rows
 					for (var i = 0; i < data.length; i++) {

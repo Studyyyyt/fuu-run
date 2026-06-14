@@ -1,0 +1,17 @@
+# 默认排除所有文件，最大限度缩小 Docker 构建上下文
+*
+
+# 保留部署产物
+!deploy/app/
+!deploy/app/**
+!deploy/nginx.conf
+
+# 保留 Dockerfile 与编排文件
+!deploy/Dockerfile.backend
+!deploy/Dockerfile.frontend
+!deploy/docker-compose.yml
+!deploy/docker-compose.package.yml
+!deploy/.env.example
+
+# 保留本文件
+!.dockerignore

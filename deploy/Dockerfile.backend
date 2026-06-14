@@ -6,8 +6,8 @@ WORKDIR /app
 # 安装字体（防止验证码等图片生成异常）
 RUN apt-get update && apt-get install -y fontconfig fonts-dejavu && rm -rf /var/lib/apt/lists/*
 
-# 复制编译好的 JAR 文件
-COPY app/app.jar app.jar
+# 复制编译好的 JAR 文件（构建上下文为项目根目录）
+COPY deploy/app/app.jar app.jar
 
 # 暴露端口
 EXPOSE 8081

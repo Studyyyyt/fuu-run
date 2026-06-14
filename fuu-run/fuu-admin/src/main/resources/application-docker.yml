@@ -12,7 +12,7 @@ spring:
     url: jdbc:mysql://mysql:3306/fuudb?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true
     username: root
     # ⚠️ 生产环境必须设置 MYSQL_PASSWORD 环境变量
-    password: ${MYSQL_PASSWORD}
+    password: ${MYSQL_PASSWORD:?MYSQL_PASSWORD 不能为空}
     type: com.zaxxer.hikari.HikariDataSource
     hikari:
       pool-name: FuuHikariCP
@@ -40,7 +40,7 @@ redisson:
 # ⚠️ JWT 密钥（生产环境必须设置 JWT_SECRET_KEY 环境变量，严禁使用默认值）
 # 生成命令：openssl rand -base64 32
 sa-token:
-  jwt-secret-key: ${JWT_SECRET_KEY}
+  jwt-secret-key: ${JWT_SECRET_KEY:?JWT_SECRET_KEY 不能为空}
 
 # 微信小程序配置（通过环境变量传入）
 wx:
@@ -61,6 +61,9 @@ wx:
     # 证书路径映射到 Docker 容器内的挂载目录
     privateKeyPath: /app/cert/apiclient_key.pem
     privateCertPath: /app/cert/apiclient_cert.pem
+    # 微信支付公钥模式配置（新商户必须使用公钥模式，旧商户可用平台证书模式）
+    publicKeyId: ${WX_PAY_PUBLIC_KEY_ID:}
+    publicKeyPath: /app/cert/wxpay_public_key.pem
 
 # 高德地图配置
 amap:

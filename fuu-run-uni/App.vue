@@ -10,61 +10,81 @@
 	export default {
 
 		onLaunch: function() {
-			console.log('App Launch')
+
 			login.call(this)
 
 		},
 		onShow: function() {
-			console.log('App Show')
+
 		},
 		onHide: function() {
-			console.log('App Hide')
+
 		},
 		methods: {
-			checkCommunity() {
-				let community = uni.getStorageSync("currentCommunity")
-				if(community == null || community == undefined || community == '') {
+			async checkCommunity() {
+				try {
+					let community = uni.getStorageSync("currentCommunity")
+					if(community == null || community == undefined || community == '') {
+						uni.navigateTo({
+							url:"/pages/API/community/select/select"
+						})
+					}
+					else {
+						let res = await getCommunity(community.id);
+
+						this.$store.commit('setCommunity', res.data);
+						uni.setStorageSync("currentCommunity",res.data)
+					}
+					this.$store.commit('setAppLaunch', true);
+				} catch (err) {
+
+					uni.showToast({
+						title: err.msg || '获取小区信息失败',
+						icon: 'none',
+						duration: 2500
+					});
+					// 获取失败时跳转到小区选择页
+					uni.removeStorageSync("currentCommunity");
 					uni.navigateTo({
 						url:"/pages/API/community/select/select"
 					})
 				}
-				else {
-					getCommunity(community.id).then(res => {
-						console.log(res);
-						this.$store.commit('setCommunity', res.data);
-
-						uni.setStorageSync("currentCommunity",res.data)
-					})
-				}
-				this.$store.commit('setAppLaunch', true);
-
 			},
 			async login(){
-				let isLogined = await checkLogin();
-				console.log(isLogined);
-				if(!isLogined.data) {
-					uni.showLoading({
-						title:"登陆中...",
-						duration:2000
+				try {
+					let isLogined = await checkLogin();
+
+					if(!isLogined.data) {
+						uni.showLoading({
+							title:"登陆中...",
+							duration:2000
+						});
+						let code = await this.getCode();
+						let loginRes = await xcxLogin({"xcxCode":code});
+						let token = loginRes.data.token
+						uni.setStorageSync("token",token)
+					}
+					let info = await getInfo();
+
+					this.$store.commit('login', info.data.user);
+					this.$store.commit('setConfig', info.data.config);
+					// 检测是否需要绑定手机号
+					let userWx = info.data.user && info.data.user.userWx;
+					if (userWx && (!userWx.phone || userWx.phone === '')) {
+						this.$store.commit('setNeedBindPhone', true);
+
+					} else {
+						this.$store.commit('setNeedBindPhone', false);
+					}
+					this.checkCommunity()
+				} catch (err) {
+
+					uni.showToast({
+						title: err.msg || '登录失败，请稍后重试',
+						icon: 'none',
+						duration: 2500
 					});
-					let code = await this.getCode();
-					let loginRes = await xcxLogin({"xcxCode":code});
-					let token = loginRes.data.token
-					uni.setStorageSync("token",token)
 				}
-				let info = await getInfo();
-				console.log(info);
-				this.$store.commit('login', info.data.user);
-				this.$store.commit('setConfig', info.data.config);
-				// 检测是否需要绑定手机号
-				let userWx = info.data.user && info.data.user.userWx;
-				if (userWx && (!userWx.phone || userWx.phone === '')) {
-					this.$store.commit('setNeedBindPhone', true);
-					console.log('用户未绑定手机号，需要引导绑定');
-				} else {
-					this.$store.commit('setNeedBindPhone', false);
-				}
-				this.checkCommunity()
 			},
 			async getCode() {
 				const code = await getLoginCode();

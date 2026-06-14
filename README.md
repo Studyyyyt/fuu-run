@@ -1,275 +1,403 @@
-# 🚀 福U跑腿 - 校园跑腿服务平台
+# 福U跑腿（Fuu-Run）
 
+福U跑腿是一款面向校园/社区场景的综合性跑腿服务平台，采用前后端分离架构，基于 Spring Boot + Vue + Uni-app 开发。项目包含管理后台（Ant Design Pro）和微信小程序端，支持代取快递、代购餐食、万能帮等跑腿服务。
+
+> 声明：本项目仅用于学习交流目的，如需商用或二次开发，请遵守相关法律法规并自行承担合规责任。
+
+---
+
+## 目录
+
+1. [技术栈](#技术栈)
+2. [项目结构](#项目结构)
+3. [环境要求](#环境要求)
+4. [快速开始（Docker 一键部署）](#快速开始docker-一键部署)
+5. [环境变量说明](#环境变量说明)
+6. [本地开发与构建](#本地开发与构建)
+7. [服务器 Docker 部署](#服务器-docker-部署)
+8. [HTTPS 与域名配置](#https-与域名配置)
+9. [微信小程序发布](#微信小程序发布)
+10. [微信支付证书配置](#微信支付证书配置)
+11. [管理后台访问](#管理后台访问)
+12. [常见问题](#常见问题)
+13. [维护与升级](#维护与升级)
+
+---
+
+## 技术栈
+
+### 后端
+
+| 技术 | 说明 | 版本 |
+| --- | --- | --- |
+| Spring Boot | 容器 + MVC 框架 | 2.7.6 |
+| Sa-Token | 权限认证（JWT 模式） | 1.37.0 |
+| MyBatis-Plus | ORM 框架 | 3.5.4 |
+| Redis | 分布式缓存 / 队列 | 7.x |
+| MySQL | 关系型数据库 | 8.0 |
+| Redisson | 分布式锁 / 延迟队列 | 3.20.1 |
+| Netty | WebSocket 服务 | 4.1.x |
+| Undertow | Web 容器 | 2.7.x |
+
+### 前端
+
+| 技术 | 说明 | 版本 |
+| --- | --- | --- |
+| Umi Max / Ant Design Pro | 管理后台 | 4.x / 6.x |
+| Vue 3 | 小程序端框架 | 3.x |
+| Uni-app | 跨平台小程序开发 | 3.x |
+| NutUI | 小程序组件库 | 1.8.x |
+
+---
+
+## 项目结构
+
+```text
+fuu-run-master/
+├── fuu-run/                    # 后端多模块 Maven 项目
+│   ├── fuu-admin/              # 服务入口（Controller + 启动类）
+│   ├── fuu-framework/          # 框架核心（配置、异常、WebSocket）
+│   ├── fuu-common/             # 通用模块（枚举、工具类、基础实体）
+│   ├── fuu-system/             # 系统模块（用户 / 权限 / OSS / 钱包）
+│   ├── fuu-order/              # 订单模块（订单 / 地址 / 学校 / 申诉）
+│   ├── fuu-payment/            # 支付模块（微信支付 / 资金流水）
+│   ├── fuu-oss/                # OSS 对象存储模块
+│   └── pom.xml                 # 父 POM
+├── fuu-run-admin/              # 管理后台前端（Umi Max）
+├── fuu-run-uni/                # 微信小程序端（Uni-app）
+├── deploy/                     # Docker 部署配置
+│   ├── docker-compose.yml      # 开发/测试构建版
+│   ├── docker-compose.package.yml  # 镜像交付版
+│   ├── Dockerfile.backend      # 后端镜像
+│   ├── Dockerfile.frontend     # 前端镜像
+│   ├── nginx.conf              # Nginx 配置
+│   └── .env.example            # 环境变量模板
+├── init.sql                    # 数据库初始化脚本
+├── build-all.sh                # 一键构建脚本
+└── README.md                   # 本文件
 ```
-⚠️⚠️⚠️注意：fork、转载或二次开发请注明原作者⚠️⚠️⚠️
+
+---
+
+## 环境要求
+
+- JDK 1.8+（构建/运行镜像已使用 JDK 17，但源码兼容 Java 8）
+- Maven 3.8+
+- Node.js 16+
+- Docker + Docker Compose
+- MySQL 8.0
+- Redis 6+
+
+---
+
+## 快速开始（Docker 一键部署）
+
+> 适合本地测试或服务器初次部署，可快速拉起完整服务。
+
+```bash
+# 1. 克隆项目
+git clone <仓库地址>
+cd fuu-run-master
+
+# 2. 交互式配置环境变量（按提示填写即可）
+./scripts/setup-env.sh
+
+# 3. 初始化数据库
+mysql -u root -p < init.sql
+
+# 4. 一键构建并启动（会自动编译前后端、构建镜像、启动容器）
+./build-all.sh
+
+# 5. 等待服务就绪
+# 管理后台：http://localhost:8000
+# 后端 API：http://localhost:8081
+# WebSocket：ws://localhost:4400/ws
 ```
 
-```
-❤️❤️❤️如用于毕业设计、答辩等用途，下方联系作者❤️❤️❤️
-```
+---
 
+## 环境变量说明
 
-## 📢 项目声明
+所有敏感配置统一放在 `deploy/.env`，**切勿提交到 Git**。
 
-- 本项目仅用于学习交流目的，不在任何平台出售，如有发现请积极举报
-- 本项目是一个全栈项目，包含完整的前后端实现
-- 如果本项目对您有所帮助，欢迎给个 ⭐ Star 支持
-
-
-
-## 📚 技术栈
-
-### 后端技术栈
-| 技术 | 说明 | 版本 | 官网 |
+| 变量名 | 必填 | 说明 | 示例 |
 | --- | --- | --- | --- |
-| Spring Boot | 容器+MVC框架 | 2.7.6 | [https://spring.io/projects/spring-boot](https://spring.io/projects/spring-boot) |
-| Sa-Token | 权限认证框架 | 1.37.0 | [https://sa-token.dev33.cn](https://sa-token.dev33.cn) |
-| MyBatis-Plus | ORM框架 | 3.5.4 | [https://mybatis.org](https://mybatis.org) |
-| Redis | 分布式缓存 | 最新 | [https://redis.io](https://redis.io) |
-| MySQL | 关系型数据库 | 8.0 | [https://www.mysql.com](https://www.mysql.com) |
-| Redisson | 分布式锁 | 3.20.1 | [https://redisson.org](https://redisson.org) |
-| Netty | 网络应用框架 | 4.1.36 | [https://netty.io](https://netty.io) |
+| `MYSQL_PASSWORD` | 是 | MySQL root 密码 | `YourStrongPassword123!` |
+| `JWT_SECRET_KEY` | 是 | Sa-Token JWT 签名密钥，建议 32 字节以上 | `openssl rand -base64 32` |
+| `REDIS_PASSWORD` | 否 | Redis 密码，无密码留空 | "" |
+| `WX_APPID` | 是 | 微信小程序 AppID | `wx1234567890abcdef` |
+| `WX_SECRET` | 是 | 微信小程序 AppSecret | "" |
+| `WX_TOKEN` | 否 | 微信服务器消息 Token | "" |
+| `WX_AES_KEY` | 否 | 微信服务器消息 EncodingAESKey | "" |
+| `WX_PAY_APPID` | 是 | 微信支付 AppID（通常与小程序 AppID 一致） | "" |
+| `WX_PAY_MCHID` | 是 | 微信支付商户号 | `1234567890` |
+| `WX_PAY_APIV3KEY` | 是 | 微信支付 APIv3 密钥 | "" |
+| `WX_PAY_PUBLIC_KEY_ID` | 否 | 微信支付公钥 ID（新商户需要） | "" |
+| `WX_PAY_RETURN_URL` | 是 | 支付回调地址，必须是公网 HTTPS | `https://your-domain.com/notify/payNotify` |
+| `WX_PAY_REFUND_URL` | 是 | 退款回调地址，必须是公网 HTTPS | `https://your-domain.com/notify/refundNotify` |
+| `AMAP_KEY` | 是 | 高德地图 Web 服务 Key | "" |
+| `EMAIL_HOST` | 否 | 邮箱 SMTP 服务器 | `smtp.example.com` |
+| `EMAIL_USER` | 否 | 邮箱账号 | `your@email.com` |
+| `EMAIL_PASS` | 否 | 邮箱密码/授权码 | "" |
 
-### 前端技术栈
-| 技术 | 说明 | 版本 | 官网 |
-| --- | --- | --- | --- |
-| Vue | 前端框架 | 3.x | [https://vuejs.org](https://vuejs.org) |
-| Ant Design Pro | 后台UI框架 | 4.x | [https://pro.ant.design](https://pro.ant.design) |
-| Uni-app | 跨平台框架 | 3.x | [https://uniapp.dcloud.io](https://uniapp.dcloud.io) |
+生成强密码/密钥：
 
-
-
-## 🎯 项目简介
-
-福U跑腿是一款专注于校园场景的综合性跑腿服务平台，采用前后端分离架构，基于 Spring Boot + Vue + Uni-app 开发。本项目致力于解决校园内快递代取、餐食代购等日常跑腿需求，为校园师生提供便捷、安全、高效的跑腿服务。
-
-
-
-### 项目结构
-
-```
-福U跑腿项目/
-├── deployment/                # 服务器部署
-│
-├── docImgs/                   # 系统图例展示
-│
-├── fuu-fun/                   # 后端服务
-│   ├── fuu-admin/   		   # 服务入口模块
-│   ├── fuu-common/   		   # 通用工具模块
-│   ├── fuu-framework/   	   # 框架模块
-│   ├── fuu-order/   		   # 跑腿订单模块
-│   ├── fuu-oss/   		       # OSS管理模块
-│   ├── fuu-payment/   		   # 支付模块
-│   ├── fuu-system/   		   # 系统管理模块
-│   └── pom.xml                # 父pom文件
-│
-├── fuu-fun-admin/             # 管理端前端 (Antd-Pro)
-│   ├── config/                # 配置文件
-│   ├── public/                # 静态资源
-│   ├── src/                   # 源代码
-│   └── ...                    # 其他配置文件
-│
-├── fuu-fun-uni/               # 小程序端 (uniapp)
-│   ├── common/           	   # 公共模块
-│   ├── pages/                 # 页面目录
-│   ├── static/                # 静态文件
-│   └── ...                    # 其他配置文件
-│
-└── init.sql                   # 数据库初始化脚本
+```bash
+openssl rand -base64 16   # MySQL 密码
+openssl rand -base64 32   # JWT 密钥
 ```
 
+---
 
+## 本地开发与构建
 
-### 核心功能
+### 后端
 
-##### **🔴用户服务**
+```bash
+cd fuu-run
+mvn clean package -DskipTests
+```
 
-- **多角色系统**：管理员、校区代理、跑腿员、普通用户
-- **地址管理**：支持快捷选址、地图选点
-- **申请跑腿**：审核通过可在线接单
-- **在线下/接单**：绑定手机号就可以进行下单
-- **订单申诉**：对异议订单申诉通过可全额退款
-- **实时沟通**：订单内可与跑腿员、管理员在线沟通
-- **敏感词检测**：对编辑内容进行敏感词检测
-- **微信订阅消息**：订单状态、消息通知、退款状态变更时在微信内通知用户
+编译产物：`fuu-run/fuu-admin/target/fuu-admin.jar`
 
-##### **🟠订单系统**
+### 管理后台
 
-- **订单自动化机制**：长时间未付款、未接单自动取消，长时间未确认自动完成订单
-- **订单全生命周期管理**
+```bash
+cd fuu-run-admin
+cp .env.example .env
+npm install
+npm run start:dev    # 本地开发
+npm run build        # 生产构建
+```
 
-##### **🟡支付系统**
+构建产物：`fuu-run-admin/dist/`
 
-- **集成微信支付**
-- **余额提现功能**
-- **资金流动记录**
+### 小程序端
 
-##### **🟢运营管理**
+```bash
+cd fuu-run-uni
+cp .env.example .env.development       # 开发环境
+cp .env.production.example .env.production  # 生产环境
+npm install
+npm run dev:mp-weixin          # 开发调试
+npm run build:mp-weixin        # 生产构建
+```
 
-- **多校区统一管理**
-- **系统管理**：系统监控、轮播图管理、全局配置
-- **区域管理**（用于快捷地址）
-- **用户、权限管理**
-- **工单处理**：跑腿申请管理、订单申诉管理
-- **邮箱通知**：有新工单时会邮箱通知
-- **标签管理**（快捷选择服务类型）
-- **OSS对象存储管理**
-- **资金管理**：余额管理、提现申请、资金流动、账户明细
+构建产物：`fuu-run-uni/dist/build/mp-weixin/`
 
-### 技术亮点
+---
 
-##### 🔴**模块化架构设计**
+## 服务器 Docker 部署
 
-- 基于 Spring Boot 的多模块开发，采用父子 POM 结构
-- 模块间低耦合高内聚，便于维护和扩展
-- 统一的依赖管理和版本控制
-- 模块化的业务划分，包括订单、支付、系统管理等核心模块
+生产环境部署详见 [`docs/05-Docker部署与运维手册.md`](docs/05-Docker部署与运维手册.md)，下面是核心流程：
 
-##### 🟠**高并发**
+```bash
+# 1. 上传代码到服务器
+git clone <仓库地址> /opt/fuu-run
+cd /opt/fuu-run
 
-- 基于 Redisson 实现分布式锁，保证订单接单等关键操作的并发安全
-- Redis 队列实现异步任务处理机制：
-  - 支付和退款回调的异步处理
-  - 订单超时自动取消机制
-  - 订单自动完成处理
-- 基于 Redisson 对 Redis队列进行封装，降低编码维护成本，提高可用性
+# 2. 交互式配置环境变量
+./scripts/setup-env.sh
 
-##### **🟡安全性与权限控制**
+# 3. 初始化数据库
+mysql -u root -p < init.sql
 
-- 基于 Sa-Token 实现 RBAC 权限控制系统
-- 基于 AOP、自定义注解和 Redis 实现接口限流
-- 全局异常处理，统一异常响应
+# 4. 准备证书（微信支付 + HTTPS）
+mkdir -p deploy/cert
+cp /path/to/apiclient_cert.pem deploy/cert/
+cp /path/to/apiclient_key.pem deploy/cert/
 
-##### 🟢**实时通信**
+# 5. 编译并启动
+./build-all.sh
+```
 
-- 基于 Netty 实现 WebSocket 服务，支持超高并发
-- 用户聊天消息异步持久化处理
+离线交付场景（目标服务器无外网）：
 
-##### **🟣数据验证与安全处理**
+```bash
+# 在有网络的机器上打包交付目录
+./scripts/setup-env.sh
+./build-jiaofu.sh
 
-- 自定义注解与 Validator 实现字段校验
-- 整合 SensitiveWord 实现敏感词过滤
-- 数据字段防止XSS攻击
+# 将 jiaofu/ 复制到服务器后执行
+./jiaofu/start.sh
+```
 
-## 🎯 项目展示（仅展示部分，其他在docImgs里查看）
+---
 
-### 小程序端界面
+## HTTPS 与域名配置
 
-<table>
-<tr>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/万能帮服务.jpg" width="250"/></td>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/%E4%B8%AA%E4%BA%BA%E4%B8%AD%E5%BF%83.jpg" width="250"/></td>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/%E4%B8%AA%E4%BA%BA%E4%BF%A1%E6%81%AF.jpg" width="250"/></td>
-</tr>
-<tr>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/%E5%A1%AB%E5%86%99%E5%9C%B0%E5%9D%80.jpg" width="250"/></td>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/%E8%AE%A2%E5%8D%95%E5%A4%A7%E5%8E%85.jpg" width="250"/></td>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/%E8%B7%91%E8%85%BF%E4%B8%AD%E5%BF%83.jpg" width="250"/></td>
-</tr>
-<tr>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/%E8%B7%91%E8%85%BF%E4%BB%8B%E7%BB%8D.jpg" width="250"/></td>
-    <td><img src="https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/mini/%E9%A6%96%E9%A1%B5.jpg" width="250"/></td>
-    <td></td>
-</tr>
-</table>
+生产环境强烈建议使用 HTTPS。推荐方案：**容器外 Nginx 反向代理 + SSL 证书**。
 
+示例 Nginx 配置：
 
-### 管理后台界面
-![管理后台](https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/admin/%E8%AE%A2%E5%8D%95%E7%AE%A1%E7%90%86.png)
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+    return 301 https://$server_name$request_uri;
+}
 
-![管理后台](https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/admin/%E8%BD%AE%E6%92%AD%E5%9B%BE%E7%AE%A1%E7%90%86.png)
+server {
+    listen 443 ssl http2;
+    server_name your-domain.com;
 
-![管理后台](https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/admin/%E5%8C%BA%E5%9F%9F%E7%AE%A1%E7%90%86.png)
+    ssl_certificate /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
 
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 
+    location /api/ {
+        proxy_pass http://127.0.0.1:8081/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 
-## 🚀 快速开始
+    location /ws {
+        proxy_pass http://127.0.0.1:4400;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 86400;
+    }
+}
+```
 
-### 准备工作
+注意：
 
-- [申请高德地图 API Key](https://console.amap.com/dev/key/app)
-- [申请微信小程序](https://mp.weixin.qq.com/wxopen/waregister?action=step1)（个体户/公司）
-- [小程序认证](https://mp.weixin.qq.com/wxopen/verification?action=index&t=wx_verify/index&lang=zh_CN)（个体户30￥）
-- [开通微信支付](https://pay.weixin.qq.com/index.php/apply/applyment_home/guide_normal)
-- [购买OSS对象存储](https://www.aliyun.com/product/oss)（建议阿里云OSS）
+- 微信小程序要求后端域名、WebSocket 域名、uploadFile 域名都配置在「开发管理 -> 开发设置 -> 服务器域名」中，且必须为 HTTPS/WSS。
+- 微信支付回调地址必须是微信服务器能访问到的公网 HTTPS 地址。
 
-### 后端部署
+---
 
-#### 环境要求
-- JDK 1.8+
-- Spring Boot 2.7.6
-- MySQL 8.X
-- Redis
+## 微信小程序发布
 
-#### 配置步骤
-1. 克隆项目到本地
-2. 创建数据库 `fuudb`
-3. 执行 `init.sql` 初始化数据库
-4. 配置 `application.yml`：
-   - 高德地图 API Key
-   - 微信小程序配置
-   - 微信支付配置
-   - OSS 存储配置
-5. 导入支付密钥文件至 `recourse/cert/` 目录
-6. 构建并运行项目
+1. 申请微信小程序账号，获取 `AppID` 和 `AppSecret`。
+2. 修改 `fuu-run-uni/manifest.json` 中 `mp-weixin.appid` 为真实值。
+3. 修改 `fuu-run-uni/.env.production`：
 
-### 前端部署
+```bash
+VITE_API_DOMAIN=your-domain.com
+VITE_API_PROTOCOL=https
+VITE_WS_DOMAIN=your-domain.com
+VITE_WS_PROTOCOL=wss
+```
 
-#### 小程序端
-- 环境要求：
-  - Node.js 16.13.1
-  - npm 8.1.2
+4. 执行生产构建：
 
-- 开发工具：
-  - HBuilder X
-  - 微信开发者工具
+```bash
+cd fuu-run-uni
+npm install
+npm run build:mp-weixin
+```
 
-- 部署步骤：
-  1. 使用 HBuilder X 打开 `fuu-run-uni`
-  2. 配置微信小程序 AppID
-  3. 安装依赖：`npm install`
-  4. 运行到微信开发者工具
+5. 使用 HBuilder X 或微信开发者工具导入 `dist/build/mp-weixin`，上传体验版/提交审核。
+6. 在微信公众平台配置服务器域名、业务域名、WebSocket 域名。
 
-#### 管理后台
-- 环境要求：
-  - Node.js 16.13.1
-  - npm 8.1.2
+---
 
-- 开发工具：VSCode
-- 部署步骤：
-  1. 打开 `fuu-run-admin`
-  2. 安装依赖：`npm install`
-  3. 启动开发服务器：`npm run start:dev`
+## 微信支付证书配置
 
-## 🚀 服务器部署
+微信支付需要以下证书/密钥文件：
 
-​	前往deployment查看
+| 文件 | 用途 | 放置位置 |
+| --- | --- | --- |
+| `apiclient_cert.pem` | 商户证书 | `cert/apiclient_cert.pem` |
+| `apiclient_key.pem` | 商户私钥 | `cert/apiclient_key.pem` |
+| `wxpay_public_key.pem` | 微信支付公钥（新商户） | `cert/wxpay_public_key.pem` |
 
-- [快速部署服务器（github）](https://github.com/Karrecy/fuu-run/blob/master/deployment/快速部署服务器.md)
-- [快速部署服务器（gitee）](https://gitee.com/Karrecy/fuu-run/blob/master/deployment/快速部署服务器.md)
+文件在容器内挂载到 `/app/cert/`，并通过 `deploy/.env` 中的 `WX_PAY_*` 变量引用。
 
-## 🌝 小程序体验
+详细配置请参考 `docs/11-微信支付配置指南.md`。
 
-![管理后台](https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81.jpg)
+---
 
-## 🙏 特别鸣谢
+## 管理后台访问
 
-- [Ant Design Pro](https://pro.ant.design/) - 开箱即用的中台前端/设计解决方案
+- 默认地址：`http://localhost:8000`（生产环境请通过 HTTPS 域名访问）
+- 默认管理员账号：在 `init.sql` 中查找 `sys_user` 表第一条记录，或根据业务初始化逻辑确定
+- 账号类型：超级管理员 `userType = 0`，其他角色按权限配置
 
-- [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue) - 基于SpringBoot的权限管理系统
+---
 
-- [SensitiveWord](https://github.com/houbb/sensitive-word) - 基于 DFA 算法的敏感词过滤工具
+## 常见问题
 
-- [Sa-Token](https://sa-token.dev33.cn/) - 轻量级 Java 权限认证框架
+### 1. 后端启动报错 "JWT_SECRET_KEY 不能为空"
 
-## 🛠️ 技术支持
+确认 `deploy/.env` 中已设置 `JWT_SECRET_KEY`，且 `docker compose up` 前已重新构建镜像（旧镜像可能未读取新 .env）。
 
-如有任何问题，请联系客服微信：Tao_Bliess
+### 2. 微信小程序真机调试无法连接后端
 
-![管理后台](https://gitee.com/Karrecy/fuu-run/raw/master/docImgs/%E5%BE%AE%E4%BF%A1.jpg)
+- 真机无法访问 `localhost`，需使用公网域名或内网穿透（如 ngrok）。
+- 检查 `fuu-run-uni/.env.production` 中的域名是否为 HTTPS。
+- 检查微信公众平台「服务器域名」是否已配置。
+
+### 3. 支付回调失败
+
+- 回调地址必须是公网 HTTPS。
+- 检查 `cert/` 目录是否正确挂载到容器。
+- 检查 `WX_PAY_RETURN_URL` 和 `WX_PAY_REFUND_URL` 是否与 Nginx 配置一致。
+
+### 4. WebSocket 连接失败
+
+- 检查防火墙是否放行 4400 端口（或通过 Nginx 反向代理 WSS）。
+- 检查微信公众平台是否配置 WSS 域名。
+
+### 5. 数据库中文乱码
+
+确认 MySQL 字符集为 `utf8mb4`，已在 `deploy/docker-compose.yml` 中配置。
+
+---
+
+## 维护与升级
+
+### 数据库变更
+
+当前项目使用 `init.sql` 初始化，**未引入 Flyway**。后续结构变更时：
+
+1. 在 `init.sql` 中追加新的 `ALTER TABLE` 语句（仅对新部署生效）。
+2. 对已部署环境，手动在 MySQL 中执行增量 SQL。
+3. 建议后续引入 Flyway 或 Liquibase 做版本化管理。
+
+### 日志查看
+
+- 后端日志：`data/logs/backend/project.YYYY-MM-DD.i.log`
+- Nginx 日志：`data/logs/nginx/`
+- 容器日志：`docker compose logs -f <service>`
+
+### 备份建议
+
+- 定期备份 MySQL：`mysqldump -u root -p fuudb > fuudb_backup.sql`
+- 定期备份 `deploy/.env` 和 `cert/` 目录。
+
+### 安全提醒
+
+- `deploy/.env` 和 `cert/` **不要提交到 Git**，已在 `.gitignore` 中排除。
+- 生产环境关闭 Swagger：`SPRING_PROFILES_ACTIVE=docker` 或 `prod`。
+- actuator 健康端点仅保留 `/actuator/health`，其余端点需要登录才能访问。
+- 定期更新依赖版本，关注 Spring Boot、Sa-Token、MySQL 驱动等安全公告。
+
+---
+
+## 相关文档
+
+- `docs/05-Docker部署与运维手册.md`
+- `docs/07-管理后台功能验收清单.md`
+- `docs/08-小程序端开发指南.md`
+- `docs/11-微信支付配置指南.md`
+- `docs/12-上线前完成清单.md`
+- `docs/运维手册.md`
 
 ---
 
 <div align="center">
-感谢您的使用！如果觉得项目不错，请给个 ⭐ Star 支持！
+感谢使用福U跑腿，如果觉得项目不错，欢迎给个 Star 支持！
 </div>

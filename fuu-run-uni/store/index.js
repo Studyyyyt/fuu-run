@@ -14,36 +14,36 @@ const store = createStore({
   mutations: {
 	  setAppLaunch(state,bool) {
   		state.appLaunch = bool;
-  		 console.log('设置appLaunch成功');
+
 	  },
 	setCommunity(state,community) {
 		state.currCommunity = community;
-		 console.log('设置小区成功');
+
 	},
 	setConfig(state,config) {
 		state.config = config;
-		 console.log('设置配置成功');
+
 	},
 	setWeather(state,weather) {
 		state.weather = weather;
-		 console.log('设置天气成功');
+
 	},
 	setNeedBindPhone(state, need) {
 		state.needBindPhone = need;
-		console.log('设置needBindPhone:', need);
+
 	},
     // 登录
     login(state, user) {
       // 登录状态为已登录
       state.userInfo = user;
-      console.log('登陆成功');
+
     },
 
     // 退出登录
     logout(state) {
       // 登录状态为未登录
       state.userInfo = {};
-      console.log('退出登录');
+
     },
   },
   actions: {

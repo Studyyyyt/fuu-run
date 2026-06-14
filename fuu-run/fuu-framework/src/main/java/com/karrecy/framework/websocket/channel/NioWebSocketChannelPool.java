@@ -53,7 +53,10 @@ public class NioWebSocketChannelPool {
      */
     public void removeChannel(Channel channel) {
         channels.remove(channel);
-        channelMap.remove(channel.attr(UID).get());  // 从 map 中移除
+        Long uid = channel.attr(UID).get();
+        if (uid != null) {
+            channelMap.remove(uid);  // 从 map 中移除
+        }
     }
 
     /**

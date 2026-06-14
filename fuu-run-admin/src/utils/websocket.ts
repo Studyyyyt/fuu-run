@@ -38,7 +38,7 @@ class WebSocketClient {
       }
 
       this.ws.onopen = () => {
-        console.log('WebSocket connected');
+
       };
 
       this.ws.onmessage = (event) => {
@@ -51,7 +51,7 @@ class WebSocketClient {
       };
 
       this.ws.onclose = () => {
-        console.log('WebSocket disconnected');
+
         this.ws = null;
       };
 

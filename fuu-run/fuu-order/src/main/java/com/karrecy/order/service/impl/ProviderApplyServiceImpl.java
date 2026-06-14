@@ -19,6 +19,7 @@ import com.karrecy.order.mapper.ProviderApplyMapper;
 import com.karrecy.order.service.IProviderApplyService;
 import com.karrecy.system.mapper.UserMapper;
 import com.karrecy.system.mapper.UserWxMapper;
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -114,6 +115,9 @@ public class ProviderApplyServiceImpl extends ServiceImpl<ProviderApplyMapper, P
     @Transactional(rollbackFor = Exception.class)
     public void handle(ProviderApply providerApply) {
         ProviderApply providerApplyDB = providerApplyMapper.selectById(providerApply.getId());
+        if (ObjectUtil.isNull(providerApplyDB)) {
+            throw new OrderException("申请不存在");
+        }
         Long uid = LoginHelper.getUserId();
 
         if (ObjectUtil.equals(providerApplyDB.getStatus(), Status.DISABLE.getCode()) && StringUtils.isBlank(providerApply.getRemarks())) {
@@ -136,8 +140,11 @@ public class ProviderApplyServiceImpl extends ServiceImpl<ProviderApplyMapper, P
             userWxDB.setProviderStatus(2); // 已通过
             userWxMapper.updateById(userWxDB);
             User userDB = userMapper.selectById(userWxDB.getUid());
+            String oldUserType = UserType.getByCode(userDB.getUserType()).getUserType();
             userDB.setUserType(UserType.PROVIDER_USER.getCode());
             userMapper.updateById(userDB);
+            // 审核通过后用户类型发生变化，强制下线让用户重新登录以刷新权限缓存
+            StpUtil.logout(oldUserType + ":" + userDB.getUid());
         } else {
             // 审核驳回
             UserWx userWxDB = userWxMapper.selectOne(new LambdaQueryWrapper<UserWx>()

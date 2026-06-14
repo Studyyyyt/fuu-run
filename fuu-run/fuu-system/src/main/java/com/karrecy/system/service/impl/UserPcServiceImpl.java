@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.karrecy.common.core.domain.PageQuery;
 import com.karrecy.common.core.domain.entity.User;
+import com.karrecy.common.exception.ServiceException;
 import com.karrecy.common.core.domain.entity.UserPc;
 import com.karrecy.common.core.domain.entity.UserWx;
 import com.karrecy.common.core.page.TableDataInfo;
@@ -111,6 +112,9 @@ public class UserPcServiceImpl extends ServiceImpl<UserPcMapper, UserPc> impleme
     @Override
     public int updatePcUser(UserPc userPc) {
         User user = userMapper.selectById(userPc.getUid());
+        if (user == null) {
+            throw new ServiceException("用户不存在");
+        }
         user.setUpdateId(LoginHelper.getUserId());
         user.setUpdateTime(LocalDateTime.now());
         userMapper.updateById(user);

@@ -1,6 +1,7 @@
 package com.karrecy.order.util;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -36,7 +37,7 @@ public class OrderCancelRule {
     public static BigDecimal calculateRefund(BigDecimal totalPrice, LocalDateTime orderAcceptTime) {
         BigDecimal feeRate = getCancelFeeRate(orderAcceptTime); // 获取扣费比例
         BigDecimal deduct = totalPrice.multiply(feeRate); // 计算扣除金额
-        return totalPrice.subtract(deduct).setScale(2, BigDecimal.ROUND_HALF_UP); // 计算实际退款金额
+        return totalPrice.subtract(deduct).setScale(2, RoundingMode.HALF_UP); // 计算实际退款金额
     }
 
 

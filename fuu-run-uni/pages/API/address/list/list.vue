@@ -88,16 +88,28 @@
 		},
 		methods: {
 			onScroll(e) {
-				console.log(e);
+
 			},
 			resizePage(){
 				this.rows = []
 			},
 			onItemClick(Event,item,index){
-				console.log(index);
+				// 从下单页跳转来时，返回并传递选中的地址
+				const pages = getCurrentPages();
+				const prevPage = pages.length > 1 ? pages[pages.length - 2] : null;
+				if (prevPage && prevPage.route && prevPage.route.includes('order')) {
+					const eventChannel = this.getOpenerEventChannel();
+					if (eventChannel && eventChannel.emit) {
+						eventChannel.emit('selectAddress', item);
+					} else {
+						// 备用方案：通过全局存储传递
+						uni.setStorageSync('selectedAddress', item);
+					}
+					uni.navigateBack();
+				}
 			},
 			onItemEditClick(item){
-				console.log(item);
+
 				uni.navigateTo({
 					url:"/pages/API/address/edit/edit?addressId=" + item.id
 				})
@@ -105,7 +117,7 @@
 			onItemDelClick(Event,item,index){
 				
 				delAddress(item.id).then(res => {
-					console.log(res);
+
 					this.rows.splice(index,1)
 					this.showSuccess("删除成功")
 				})
@@ -116,7 +128,7 @@
 			getList(){
 				this.skeletonLoading = true
 				getListAddress().then(res => {
-					console.log(res);
+
 					this.total = res.data.length
 					this.rows.push(...res.data)
 					this.skeletonLoading = false

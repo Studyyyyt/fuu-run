@@ -78,5 +78,13 @@ secrets/
 data/
 deploy/data/
 deploy/app/
+jiaofu/
 
+# 证书与密钥文件
+cert/
+deploy/cert/
 
+# 前端缓存/编译产物
+fuu-run-admin/.umi*/
+fuu-run-admin/.umi-production/
+fuu-run-uni/unpackage/

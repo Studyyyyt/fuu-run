@@ -34,10 +34,10 @@ function init() {
 		header:{
 			'Authorization':'Bearer ' + uni.getStorageSync("token")
 		},
-        complete: (res)=> {console.log("WebSocket连接成功",res)}
+        complete: (res)=> {void 0}
     })
     socketTask.onOpen((res) => {
-        console.log("WebSocket连接已打开",res)
+
         clearInterval(heartBeatInterval)
         clearInterval(reconnectInterval)
         isOpenSocket = true
@@ -47,7 +47,7 @@ function init() {
     })
     socketTask.onMessage((res) => {
         // 每次返回的数据不一样,需要加入判断
-        console.log('收到服务器内容',JSON.parse(res.data))
+
         let result = JSON.parse(res.data)
 　　　　 //这边可以根据推送的数据, 做相应的 do somethings, 根据自己需求, 下面只是例子..
         // token存在,说明,小程序用户点击了授权(比如推送的数据有token,那就做什么事xxxx
@@ -73,9 +73,9 @@ function init() {
     })
     socketTask.onClose(() => {
         if(isOpenSocket){
-            console.log("ws与服务器断开")
+
         }else{
-            console.log("连接失败")
+
         }
         // isOpenSocket = false
         // if(canReconnect){
@@ -88,10 +88,10 @@ function init() {
 
 function heartBeat() {
     heartBeatInterval = setInterval(() => {
-        // console.log(heartBeatText)
+        // void 0
         // uni.getSystemInfo({
         //     success: function (res) {
-        //         console.log('设备id----',res.deviceId);//设备id
+        //         void 0;//设备id
         //         uni.setStorageSync('deviceId', res.deviceId)
         //         let obj = {
         //             sceneId:res.deviceId
@@ -108,7 +108,7 @@ function send(value) {
     ws.socketTask.send({
         data: value,
         async success(res) {
-            console.log("消息发送成功",res)
+
         }
     });
 }
@@ -119,13 +119,13 @@ function reconnect() {
     if (!isOpenSocket) {
         let count = 0;
         reconnectInterval = setInterval(() => {
-            console.log("正在尝试重连")
+
             init();
             count++
             //重连一定次数后就不再重连
             if(count >= reconnectTimes){
                 clearInterval(reconnectInterval)
-                console.log("网络异常或服务器错误")
+
             }
         }, reconnectDelay)
     }

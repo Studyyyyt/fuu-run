@@ -336,7 +336,7 @@ INSERT INTO `sys_config` VALUES (7, 'fuu.creditUpperLimit', '12', 'basic', '信�
 INSERT INTO `sys_config` VALUES (8, 'fuu.creditLowerLimit', '2', 'basic', '信用分下限', '2024-12-05 06:06:42', NULL);
 INSERT INTO `sys_config` VALUES (9, 'fuu.creditDeduction', '1', 'basic', '信用分每次扣除', '2024-12-05 06:06:42', NULL);
 INSERT INTO `sys_config` VALUES (10, 'fuu.maxAddress', '20', 'basic', '用户地址上限', '2024-12-05 06:06:42', NULL);
-INSERT INTO `sys_config` VALUES (11, 'amap.key', '', 'api', '高德地图Web服务API Key，用于天气查询等功能', '2024-12-05 06:06:42', NULL);
+INSERT INTO `sys_config` VALUES (11, 'amap.key', 'b022ae75c0a71a6568ce88ee787c16d6', 'api', '高德地图Web服务API Key，用于天气查询等功能', '2024-12-05 06:06:42', NULL);
 INSERT INTO `sys_config` VALUES (12, 'email.host', '', 'email', '邮箱SMTP服务器地址，如：smtp.qq.com', '2024-12-05 06:06:42', NULL);
 INSERT INTO `sys_config` VALUES (13, 'email.port', '587', 'email', '邮箱SMTP端口，如：587', '2024-12-05 06:06:42', NULL);
 INSERT INTO `sys_config` VALUES (14, 'email.user', '', 'email', '邮箱账号', '2024-12-05 06:06:42', NULL);
@@ -919,6 +919,7 @@ CREATE TABLE `statistics_daily`  (
   `total_payment` decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '总收款金额',
   `total_refund` decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '总退款金额',
   `platform_profit` decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '平台总收益',
+  `agent_profit` decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '代理总收益',
   `provider_profit` decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '服务者总收益',
   `total_visits` int NOT NULL DEFAULT 0 COMMENT '总访问量',
   `unique_visitors` int NOT NULL DEFAULT 0 COMMENT '独立访问用户数',

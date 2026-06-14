@@ -476,6 +476,8 @@
 				},
 				countdownStart: Date.now(),
 				countdownEnd: Date.now() + 10*1000,
+				pollTimer: null,
+				pollCount: 0,
 			}
 		},
 		onPageScroll(e) {
@@ -487,21 +489,28 @@
 		    }
 		},
 		onLoad(options) {
-			console.log("detail onLoad");
+
 			const checkOperationStatus = setInterval(() => {
 			  if (this.$store.state.appLaunch) {
 				 this.skeletonLoading = true
 				 this.config = this.$store.state.config;
 				 this.getDetail(options.id)
 				clearInterval(checkOperationStatus);
-				console.log('首页的js文件中的代码执行');
+
 			  }
 			}, 100); // 每100毫秒检查一次状态变化
 
 
 		},
 		onShow() {
-			// this.initData()
+			// 返回页面时刷新订单状态（支付完成后同步状态）
+			if (this.order.orderMain.id) {
+				this.skeletonLoading = true
+				this.getDetail(this.order.orderMain.id)
+			}
+		},
+		onUnload() {
+			this.stopPolling()
 		},
 		methods: {
 			toHome() {
@@ -510,7 +519,7 @@
 				})
 			},
 			openLocation(address) {
-				console.log(address);
+
 				uni.openLocation({
 				        // 目标位置的经纬度
 				        latitude: parseFloat(address.lat),
@@ -523,21 +532,21 @@
 				        scale: 18,
 				        // 调用成功时的回调函数
 				        success: function(res) {
-				          console.log('调用成功：', res)
+
 				        },
 				        // 调用失败时的回调函数
 				        fail: function(res) {
-				          console.log('调用失败：', res)
+
 				        },
 				        // 调用完成时的回调函数
 				        complete: function(res) {
-				          console.log('调用完成：', res)
+
 				        }
 			      })
 			},
 			cancelBefore() {
 				getCancelBefore(this.order.orderMain.id).then(res => {
-					console.log(res);
+
 					this.cancelBeforeText = res.data
 					this.visibleCancelDialog = true
 				})
@@ -549,10 +558,10 @@
 				      wx.requestSubscribeMessage({
 				        tmplIds: [SUBSCRIBE_ID],
 				        success(res) {
-				          console.log(res);
+
 				        },
 				        fail(res) {
-				          console.log(res);
+
 				        },
 						complete() {
 							uni.navigateTo({
@@ -579,7 +588,7 @@
 			showActionProcess() {
 				uni.showLoading()
 				getAppealOrder(this.order.orderMain.id).then(res => {
-					console.log(res);
+
 					this.appealList = res.data
 					this.visible1 = true
 				}).catch(err => {
@@ -601,7 +610,7 @@
 			getPhone() {
 				uni.showLoading()
 				getPhoneOrder(this.order.orderMain.id).then(res => {
-					console.log(res);
+
 					uni.makePhoneCall({
 						phoneNumber:res.data.phone
 					})
@@ -664,19 +673,19 @@
 				  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 			},
 			viewFile(item) {
-				console.log(item);
+
 				     //下载简历
 				    uni.downloadFile({
 				      url: item.fileUrl, //仅为测试接口，并非真实的
 				      success: function (res) {
 				        var filePath = res.tempFilePath
-				        console.log(filePath)
+
 				        uni.openDocument({
 				          filePath: filePath,
 						  showMenu:true,
 				          success: function (res) {
-				            console.log("打开文档成功")
-				            console.log(res);
+
+
 				          },
 						  fail(err) {
 						  	uni.showToast({
@@ -697,13 +706,13 @@
 				    })
 			},
 			collapseChange(modelValue, currName, status) {
-				console.log(status);
+
 				if(status) this.collapseText = '收起订单信息'
 				else this.collapseText = '展开订单信息'
 
 			},
 			countdownHandleEnd(){
-				console.log('结束及时');
+
 				this.getDetail(this.order.orderMain.id)
 			},
 			copyOrderId(id) {
@@ -726,7 +735,7 @@
 			cancelSubmit() {
 				this.cancelForm.orderId = this.order.orderMain.id
 				postCancelOrder(this.cancelForm).then(res => {
-					console.log(res);
+
 					setTimeout(() => {
 						this.getDetail(this.order.orderMain.id)
 					},800)
@@ -742,22 +751,24 @@
 			payAgain() {
 				let that = this
 				getPayAgain(this.order.orderMain.id).then(res => {
-					console.log(res);
+
 					uni.requestPayment({
 						timeStamp: res.data.timeStamp, // 时间戳
 						nonceStr: res.data.nonceStr, // 随机字符串
 						package: res.data.packageValue,
 						signType: res.data.signType, // 签名算法
 						paySign: res.data.paySign, // 签名
-						success: function (res) {
-							console.log('支付成功',res);
+					success: function (res) {
+
 							// 业务逻辑。。。
 							setTimeout(()=> {
-								that.getDetail(res.data.orderId)
+								that.getDetail(that.order.orderMain.id)
 							},1500)
+							// 启动轮询等待支付回调同步状态
+							that.startPolling(that.order.orderMain.id)
 						},
 						fail: function (err) {
-							console.log('支付失败',err);
+
 							uni.showToast({
 								title:"取消支付",
 								icon:"none",
@@ -779,7 +790,7 @@
 			getDetail(id) {
 				let that = this
 				getDetailOrderUser(id).then(res => {
-					console.log(res);
+
 					let data = res.data
 
 					let status = data.orderMain.status
@@ -790,7 +801,7 @@
 					if(status == 4) data.orderMain.statusText = '已送达';
 					if(status == 5) data.orderMain.statusText = '已取消';
 					if(status == 10) data.orderMain.statusText = '已完成';
-					if(status == 11) data.orderMain.statusText = '已关闭';
+					if(status == 11) data.orderMain.statusText = '已申诉';
 					let serviceType = data.orderMain.serviceType
 					if(serviceType == 0) data.orderMain.serviceTypeText = '帮取送'
 					if(serviceType == 1) data.orderMain.serviceTypeText = '帮买'
@@ -828,6 +839,12 @@
 						this.countdownEnd = Date.now() + stamp
 					}
 					this.order = data
+					// 待支付状态时轮询，等待支付回调更新状态
+					if (data.orderMain.status == 0) {
+						this.startPolling(id)
+					} else {
+						this.stopPolling()
+					}
 
 					that.skeletonLoading = false
 					uni.stopPullDownRefresh()
@@ -835,7 +852,7 @@
 					this.buildTimeLine()
 
 				}).catch(err => {
-					console.log(err);
+
 					uni.showToast({
 						title:err,
 						icon:'none',
@@ -905,12 +922,12 @@
 					  { time: completedTime, description: "订单已完成" },
 					  { time: cancelTime, description: "订单已取消" },
 				]
-				console.log(times);
+
 				// 过滤掉空时间并排序
 				  this.orderSteps = times
 					.filter(item => item.time) // 过滤掉时间为空的项
 					.sort((a, b) => new Date(b.time.replace(/-/g, '/')) - new Date(a.time.replace(/-/g, '/'))); // 按时间升序排序
-				console.log(this.orderSteps);
+
 			},
 			// 格式化时间
 			formatTime(time) {
@@ -929,6 +946,25 @@
 					tmpList.push(tmpData)
 				}
 				return tmpList
+			},
+			// 启动订单状态轮询（用于支付完成后异步回调同步）
+			startPolling(id) {
+				this.stopPolling()
+				this.pollCount = 0
+				this.pollTimer = setInterval(() => {
+					this.pollCount++
+					this.getDetail(id)
+					if (this.pollCount >= 5) {
+						this.stopPolling()
+					}
+				}, 2000)
+			},
+			// 停止订单状态轮询
+			stopPolling() {
+				if (this.pollTimer) {
+					clearInterval(this.pollTimer)
+					this.pollTimer = null
+				}
 			},
  		}
 	}

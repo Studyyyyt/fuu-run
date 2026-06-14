@@ -20,7 +20,7 @@ public class BigDecimalUtils {
         BigDecimal scaledAmount = amount.multiply(new BigDecimal("100"));
 
         // 转换为整数并返回
-        return scaledAmount.setScale(0, BigDecimal.ROUND_HALF_UP).intValue();
+        return scaledAmount.setScale(0, RoundingMode.HALF_UP).intValue();
     }
 
     // 加法

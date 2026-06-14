@@ -63,7 +63,13 @@ public class OrderChatController extends BaseController {
     @SaCheckPermission("order:chat:initchat")
     public R<Map<String, Object>> initchat(@PathVariable Long orderId) {
         OrderMain orderMain = orderMainService.getById(orderId);
+        if (orderMain == null) {
+            return R.fail("订单不存在");
+        }
         Community community = communityService.getById(orderMain.getCommunityId());
+        if (community == null) {
+            return R.fail("订单不存在");
+        }
         UserPc agent = userPcService.getByUid(community.getBelongUid());
         UserPc admin = userPcService.getByUid(UserConstants.ADMIN_ID);
         UserWx provider = userWxService.getByUid(orderMain.getProviderId());

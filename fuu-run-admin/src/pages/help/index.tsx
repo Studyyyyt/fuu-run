@@ -217,6 +217,127 @@ const HelpPage: React.FC = () => {
           />
         </Panel>
 
+        {/* 微信支付配置 */}
+        <Panel
+          header={
+            <span>
+              <WalletOutlined style={{ marginRight: 8, color: '#f5222d' }} />
+              <strong>微信支付配置</strong>
+              <Tag color="red" style={{ marginLeft: 8 }}>支付</Tag>
+            </span>
+          }
+          key="wxpay"
+        >
+          <Paragraph>
+            微信支付配置决定小程序能否正常完成支付流程。
+            <Text type="warning"> 配置错误会导致支付失败！</Text>
+          </Paragraph>
+
+          <Title level={5}>1. 参数说明</Title>
+          <Table
+            columns={[
+              { title: '参数名称', dataIndex: 'name', width: 160 },
+              { title: '参数说明', dataIndex: 'desc', width: 220 },
+              { title: '获取方式', dataIndex: 'how' },
+            ]}
+            dataSource={[
+              { key: '1', name: '微信支付 AppID', desc: '通常与小程序 AppID 相同', how: '微信公众平台 → 开发管理 → 开发设置' },
+              { key: '2', name: '商户号', desc: '微信支付商户唯一标识', how: '微信支付商户平台 → 账户中心 → 商户信息' },
+              { key: '3', name: 'APIv3 密钥', desc: '32位随机字符串，用于 API 请求签名', how: '商户平台 → API安全 → 设置 APIv3 密钥' },
+              { key: '4', name: '公钥 ID', desc: '微信支付公钥的唯一标识', how: '商户平台 → API安全 → 管理公钥 → 查看公钥ID' },
+              { key: '5', name: '支付回调地址', desc: '用户支付成功后微信通知后端的地址', how: '需使用 HTTPS 域名，如 https://你的域名/notify/payNotify' },
+              { key: '6', name: '退款回调地址', desc: '退款成功后微信通知后端的地址', how: '需使用 HTTPS 域名，如 https://你的域名/notify/refundNotify' },
+            ]}
+            pagination={false}
+            size="small"
+            bordered
+          />
+
+          <Divider />
+          <Title level={5}>2. 证书准备</Title>
+          <Paragraph>
+            除上述参数外，还需要准备以下证书文件，放置到服务器的 <Text code>deploy/cert/</Text> 目录下：
+          </Paragraph>
+          <ul>
+            <li><strong>apiclient_key.pem</strong>：商户 API 私钥，从商户平台下载</li>
+            <li><strong>apiclient_cert.pem</strong>：商户 API 证书，从商户平台下载</li>
+            <li><strong>wxpay_public_key.pem</strong>：微信支付公钥，从商户平台下载</li>
+          </ul>
+
+          <Divider />
+          <Title level={5}>3. 配置步骤</Title>
+          <Paragraph>
+            微信支付参数通过 <Text code>deploy/.env</Text> 文件配置，<strong>不需要</strong>在管理后台填写。
+          </Paragraph>
+          <ol>
+            <li>编辑 <Text code>deploy/.env</Text> 文件，填写以下参数：
+              <ul>
+                <li><Text code>WX_PAY_APPID</Text>：微信支付 AppID（通常与小程序 AppID 相同）</li>
+                <li><Text code>WX_PAY_MCHID</Text>：微信支付商户号</li>
+                <li><Text code>WX_PAY_APIV3KEY</Text>：APIv3 密钥</li>
+                <li><Text code>WX_PAY_PUBLIC_KEY_ID</Text>：公钥 ID</li>
+                <li><Text code>WX_PAY_RETURN_URL</Text>：支付回调地址（HTTPS）</li>
+                <li><Text code>WX_PAY_REFUND_URL</Text>：退款回调地址（HTTPS）</li>
+              </ul>
+            </li>
+            <li>将证书文件（apiclient_key.pem、apiclient_cert.pem、wxpay_public_key.pem）放到 <Text code>deploy/cert/</Text> 目录</li>
+            <li>重新构建部署：<Text code>docker compose down && docker compose up -d --build</Text></li>
+          </ol>
+
+          <Alert
+            message="重要提示"
+            description={
+              <ul style={{ margin: 0, paddingLeft: 20 }}>
+                <li>回调地址必须使用 HTTPS，且域名需要备案</li>
+                <li>APIv3 密钥和公钥 ID 是成对使用的，不要混用不同商户号的配置</li>
+                <li>修改 .env 后需要重新构建部署才能生效</li>
+                <li>测试支付时，开发版会显示调试二维码，体验版/线上版才会直接唤起支付弹窗</li>
+              </ul>
+            }
+            type="warning"
+            showIcon
+            icon={<ExclamationCircleOutlined />}
+          />
+        </Panel>
+
+        {/* 部署指南 */}
+        <Panel
+          header={
+            <span>
+              <CloudOutlined style={{ marginRight: 8, color: '#1890ff' }} />
+              <strong>部署指南</strong>
+              <Tag color="blue" style={{ marginLeft: 8 }}>运维</Tag>
+            </span>
+          }
+          key="deploy"
+        >
+          <Paragraph>
+            本项目使用 Docker 进行部署，新手用户只需按照以下步骤操作即可完成部署。
+          </Paragraph>
+
+          <Title level={5}>1. 环境准备</Title>
+          <ul>
+            <li>安装 Docker 和 Docker Compose</li>
+            <li>准备一台云服务器（推荐 2核4G 以上）</li>
+            <li>准备一个已备案的域名（用于 HTTPS 回调）</li>
+          </ul>
+
+          <Title level={5}>2. 配置步骤</Title>
+          <ol>
+            <li>进入 <Text code>deploy/</Text> 目录</li>
+            <li>编辑 <Text code>.env</Text> 文件，填写数据库密码、JWT密钥、微信小程序配置等</li>
+            <li>将微信支付证书放入 <Text code>cert/</Text> 目录</li>
+            <li>执行 <Text code>./deploy.sh</Text> 一键启动</li>
+          </ol>
+
+          <Alert
+            message="详细文档"
+            description="完整的部署文档请查看项目根目录下的 docs/部署指南.md 文件，内含每个参数的详细说明和常见问题解答。"
+            type="info"
+            showIcon
+          />
+        </Panel>
+
         {/* 小区管理 */}
         <Panel
           header={

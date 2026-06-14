@@ -179,7 +179,7 @@
   },
   methods: {
     onPlatformConfirm({ selectedValue, selectedOptions }) {
-		console.log(selectedValue);
+
       this.selectedPlatform = selectedValue[0]
 	  let value = selectedValue[0]
 	  if(value == 0) {
@@ -204,7 +204,7 @@
     },
 
     handleSubmit() {
-		console.log(11);
+
 		this.btnLoading = true
       if (!this.isValid) {
 		  this.showWarning("提现金额不合法")
@@ -213,7 +213,7 @@
 	  }
 
       postRecodeSubmit(this.form).then(res => {
-		  console.log(res);
+
 		  this.showSuccess("申请成功，请耐心等待")
 
 	  }).catch(err => {
@@ -228,7 +228,7 @@
     getLastRecord() {
       // 这里添加获取最近提现记录的接口调用
 	  getRecodeLast().then(res =>{
-		  console.log(res);
+
 		  if(res.data.status == 2  ) {
 			  this.btnDisable = true
 		  }

@@ -31,6 +31,13 @@ public class CarouselImageService {
     // 存放轮播图 Base64 字符串
     private final List<String> carouselImages = new CopyOnWriteArrayList<>();
 
+    // 预置默认轮播图（使用公网可访问的 URL）
+    private static final List<String> DEFAULT_CAROUSEL_IMAGES = java.util.Arrays.asList(
+        "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=750&h=300&fit=crop",
+        "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=750&h=300&fit=crop",
+        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=750&h=300&fit=crop"
+    );
+
     @PostConstruct
     public void init() {
         loadFromFile();
@@ -49,11 +56,19 @@ public class CarouselImageService {
                 if (parentDir != null && !parentDir.exists()) {
                     parentDir.mkdirs();
                 }
-                log.info("轮播图数据文件不存在，初始化为空列表：{}", dataPath);
+                // 文件不存在时，预置默认轮播图
+                log.info("轮播图数据文件不存在，预置默认轮播图");
+                carouselImages.clear();
+                carouselImages.addAll(DEFAULT_CAROUSEL_IMAGES);
+                saveToFile();
                 return;
             }
             String content = new String(Files.readAllBytes(path));
             if (content.trim().isEmpty()) {
+                // 文件为空时，预置默认轮播图
+                carouselImages.clear();
+                carouselImages.addAll(DEFAULT_CAROUSEL_IMAGES);
+                saveToFile();
                 return;
             }
             List<String> loaded = objectMapper.readValue(content, new TypeReference<List<String>>() {});

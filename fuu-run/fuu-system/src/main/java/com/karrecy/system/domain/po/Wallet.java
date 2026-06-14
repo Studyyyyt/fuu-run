@@ -32,13 +32,13 @@ public class Wallet implements Serializable {
     private Long uid;
 
     /**
-     * 当前余额
+     * 已提现
      */
     @TableField("withdrawn")
     private BigDecimal withdrawn;
 
     /**
-     * 已提现
+     * 当前余额
      */
     @TableField("balance")
     private BigDecimal balance;

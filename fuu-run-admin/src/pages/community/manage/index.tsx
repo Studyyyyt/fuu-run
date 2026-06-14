@@ -231,7 +231,7 @@ const TableList: React.FC = () => {
             listType: 'picture-card',
             showUploadList: true,
             customRequest: async ({ file, onSuccess, onError }) => {
-              console.log(22222);
+
               try {
                 const res = await upload(
                   { type: 7, name: 'community' },

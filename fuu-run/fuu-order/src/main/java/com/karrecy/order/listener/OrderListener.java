@@ -81,6 +81,10 @@ public class OrderListener implements ApplicationListener<ApplicationReadyEvent>
         log.info("处理订单超时未付款 自动取消");
         try {
             OrderMain orderMainDB = orderMainService.getById(orderNum);
+            if (orderMainDB == null) {
+                log.warn("订单不存在，orderNum: {}", orderNum);
+                return;
+            }
             if (!ObjectUtil.equals(orderMainDB.getStatus(), OrderStatus.PENDING_PAYMENT.getCode())) {
                 return;
             }
@@ -109,6 +113,10 @@ public class OrderListener implements ApplicationListener<ApplicationReadyEvent>
         log.info("处理订单超时未接单 自动取消");
         try {
             OrderMain orderMainDB = orderMainService.getById(orderNum);
+            if (orderMainDB == null) {
+                log.warn("订单不存在，orderNum: {}", orderNum);
+                return;
+            }
             if (!ObjectUtil.equals(orderMainDB.getStatus(), OrderStatus.PENDING_ACCEPTANCE.getCode())) {
                 return;
             }
@@ -160,6 +168,10 @@ public class OrderListener implements ApplicationListener<ApplicationReadyEvent>
         log.info("处理订单送达未完成 自动完成");
         try {
             OrderMain orderMainDB = orderMainService.getById(orderNum);
+            if (orderMainDB == null) {
+                log.warn("订单不存在，orderNum: {}", orderNum);
+                return;
+            }
             if (!ObjectUtil.equals(orderMainDB.getStatus(), OrderStatus.DELIVERED.getCode())) {
                 return;
             }

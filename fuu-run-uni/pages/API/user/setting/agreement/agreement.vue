@@ -16,7 +16,7 @@
 		},
 		onLoad() {
 			getAgreement().then(res => {
-				console.log(res);
+
 				this.html = res.data
 			})
 		},

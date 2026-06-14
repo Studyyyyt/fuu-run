@@ -125,8 +125,8 @@ public class LoginController extends BaseController {
     @SaIgnore
     public R xcxCheckLogin() {
         boolean login = StpUtil.isLogin();
-        log.debug("小程序登录状态检查，当前用户：{}", StpUtil.getLoginId());
         if (login) {
+            log.debug("小程序登录状态检查，当前用户：{}", StpUtil.getLoginId());
             long tokenTimeout = StpUtil.getTokenTimeout();
             if (tokenTimeout > 3600) {
                 return R.ok(true);

@@ -15,7 +15,7 @@ export const login = async function () {
     uni.setStorageSync("token", token);
   }
   let info = await getInfo();
-  console.log(info);
+
   // 在这里使用 this.$store 需要确保上下文正确
   if (this.$store) {
     this.$store.commit("login", info.data.user);
@@ -44,7 +44,7 @@ function checkCommunity() {
     });
   } else {
     getCommunity(community.id).then((res) => {
-      console.log(res);
+
       if (this.$store) {
         this.$store.commit("setCommunity", res.data);
         this.$store.commit("setAppLaunch", true);

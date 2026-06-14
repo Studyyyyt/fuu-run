@@ -57,7 +57,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
                     StpUtil.checkLogin();
 
                 });
-        }))
+        }).isAnnotation(true))
                 .addPathPatterns("/**")
             // 排除不需要拦截的路径
                 .excludePathPatterns("/login","/xcxLogin","/xcxCheckLogin","/static")

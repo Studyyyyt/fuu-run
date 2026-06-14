@@ -277,16 +277,7 @@ const OrderAppealList: React.FC = () => {
           reload: true,
           setting: true,
         }}
-        toolBarRender={() => [
-          <Access 
-            key="add" 
-            accessible={!!access.hasPerms('system:appeal:add')}
-          >
-            <Button>
-              新增
-            </Button>
-          </Access>
-        ]}
+        toolBarRender={() => []}
         request={async (params) => {
           try {
             const response = await list5({

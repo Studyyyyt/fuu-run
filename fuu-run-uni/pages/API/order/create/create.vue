@@ -43,8 +43,8 @@
       <template v-if="submitForm.serviceType === 0">
         <nut-cell
           @click="toAddAddress('start')"
-          :title="'起点  ' + submitForm.startAddress.title + ' ' + submitForm.startAddress.detail"
-          :sub-title="submitForm.startAddress.name + ' ' + submitForm.startAddress.phone"
+          :title="formatAddressTitle(submitForm.startAddress, '起点')"
+          :sub-title="formatAddressSubTitle(submitForm.startAddress)"
         >
           <template #icon>
             <image class="nut-icon" src="/static/icons/start.png"></image>
@@ -55,8 +55,8 @@
         </nut-cell>
         <nut-cell
           @click="toAddAddress('end')"
-          :title="'终点  ' + submitForm.endAddress.title + ' ' + submitForm.endAddress.detail"
-          :sub-title="submitForm.endAddress.name + ' ' + submitForm.endAddress.phone"
+          :title="formatAddressTitle(submitForm.endAddress, '终点')"
+          :sub-title="formatAddressSubTitle(submitForm.endAddress)"
         >
           <template #icon>
             <image class="nut-icon" src="/static/icons/end.png"></image>
@@ -77,8 +77,8 @@
           <nut-tab-pane title="指定地点">
             <nut-cell
               @click="toAddAddress('start')"
-              :title="'起点  ' + submitForm.startAddress.title + ' ' + submitForm.startAddress.detail"
-              :sub-title="submitForm.startAddress.name + ' ' + submitForm.startAddress.phone"
+              :title="formatAddressTitle(submitForm.startAddress, '起点')"
+              :sub-title="formatAddressSubTitle(submitForm.startAddress)"
             >
               <template #icon>
                 <image class="nut-icon" src="/static/icons/start.png"></image>
@@ -89,8 +89,8 @@
             </nut-cell>
             <nut-cell
               @click="toAddAddress('end')"
-              :title="'终点  ' + submitForm.endAddress.title + ' ' + submitForm.endAddress.detail"
-              :sub-title="submitForm.endAddress.name + ' ' + submitForm.endAddress.phone"
+              :title="formatAddressTitle(submitForm.endAddress, '终点')"
+              :sub-title="formatAddressSubTitle(submitForm.endAddress)"
             >
               <template #icon>
                 <image class="nut-icon" src="/static/icons/end.png"></image>
@@ -108,8 +108,8 @@
             </nut-cell>
             <nut-cell
               @click="toAddAddress('end')"
-              :title="'终点  ' + submitForm.endAddress.title + ' ' + submitForm.endAddress.detail"
-              :sub-title="submitForm.endAddress.name + ' ' + submitForm.endAddress.phone"
+              :title="formatAddressTitle(submitForm.endAddress, '终点')"
+              :sub-title="formatAddressSubTitle(submitForm.endAddress)"
             >
               <template #icon>
                 <image class="nut-icon" src="/static/icons/end.png"></image>
@@ -126,8 +126,8 @@
       <template v-if="submitForm.serviceType === 2">
         <nut-cell
           @click="toAddAddress('end')"
-          :title="'终点  ' + submitForm.endAddress.title + ' ' + submitForm.endAddress.detail"
-          :sub-title="submitForm.endAddress.name + ' ' + submitForm.endAddress.phone"
+          :title="formatAddressTitle(submitForm.endAddress, '终点')"
+          :sub-title="formatAddressSubTitle(submitForm.endAddress)"
         >
           <template #icon>
             <image class="nut-icon" src="/static/icons/end.png"></image>
@@ -419,7 +419,7 @@ export default {
       autoCancelText: '30分钟',
       currAttachMoney: '0',
       currEstimatedPrice: '0',
-      activeTagIndex: -1,
+      activeTagIndex: 0,
       tagRemark: '',
       tagList: [
         {
@@ -447,7 +447,7 @@ export default {
         communityId: null,
         weight: '小于2KG',
         detail: '',
-        tag: '',
+        tag: '其它',
         isTimed: 0,
         specifiedTime: null,
         autoCancelTtl: 1800,
@@ -456,28 +456,11 @@ export default {
         estimatedPrice: '0',
         attachImages: [],
         attachFiles: [],
-        startAddress: {
-          id: '',
-          name: '',
-          phone: '',
-          title: '',
-          detail: '',
-          lat: '',
-          lon: ''
-        },
-        endAddress: {
-          id: '',
-          name: '',
-          phone: '',
-          title: '',
-          detail: '',
-          lat: '',
-          lon: ''
-        },
+        startAddress: null,
+        endAddress: null,
       },
       headers: {
         Authorization: 'Bearer ' + uni.getStorageSync("token"),
-        'Content-Type': 'multipart/form-data',
       },
       ossList: [],
       ossFileList: [],
@@ -511,8 +494,36 @@ export default {
         { text: '24小时', value: 86400 },
         { text: '48小时', value: 172800 }
       ],
-      startAddressList: [],
-      endAddressList: [],
+      startAddressList: [
+        {
+          id: 'test_start_001',
+          addressDetail: '-快递点',
+          cityName: '',
+          countyName: '',
+          provinceName: '福州大学(旗山校区)',
+          selectedAddress: false,
+          townName: '',
+          name: '张三',
+          phone: '13800138000',
+          lat: '26.0638',
+          lon: '119.1975'
+        }
+      ],
+      endAddressList: [
+        {
+          id: 'test_end_001',
+          addressDetail: '-生活一区5号楼',
+          cityName: '',
+          countyName: '',
+          provinceName: '福州大学(旗山校区)',
+          selectedAddress: false,
+          townName: '',
+          name: '李四',
+          phone: '13900139000',
+          lat: '26.0645',
+          lon: '119.1980'
+        }
+      ],
     }
   },
   computed: {
@@ -575,7 +586,7 @@ export default {
       if (type === 2) {
         // 万能服务不需要起点地址
         this.submitForm.startAddress = { id: '', name: '', phone: '', title: '', detail: '', lat: '', lon: '' }
-      } else if (this.submitForm.startAddress.id === '') {
+      } else if (!this.submitForm.startAddress || this.submitForm.startAddress.id === '') {
         // 切换到帮取送/帮买时，确保 startAddress 有初始结构
         this.submitForm.startAddress = { id: '', name: '', phone: '', title: '', detail: '', lat: '', lon: '' }
       }
@@ -650,15 +661,16 @@ export default {
           tmplIds: [SUBSCRIBE_ID],
           complete() {
             postSubmitOrder(form).then(res => {
-              console.log(res);
-              uni.requestPayment({
+
+
+              wx.requestPayment({
                 timeStamp: res.data.timeStamp,
                 nonceStr: res.data.nonceStr,
                 package: res.data.packageValue,
                 signType: res.data.signType,
                 paySign: res.data.paySign,
                 success: function (response) {
-                  console.log('支付成功', response);
+
                   that.showSuccess("支付成功")
                   setTimeout(() => {
                     uni.redirectTo({
@@ -667,7 +679,7 @@ export default {
                   }, 1500)
                 },
                 fail: function (err) {
-                  console.log('支付失败', err);
+
                   that.showDanger("支付失败")
                   setTimeout(() => {
                     uni.redirectTo({
@@ -750,7 +762,7 @@ export default {
     },
 
     onTimedConfirm(e) {
-      console.log(e);
+
       let day = e.selectedOptions[2].value
       let hour = e.selectedOptions[3].value
       let minute = e.selectedOptions[4].value
@@ -803,9 +815,24 @@ export default {
       if (this.currCommunity && this.currCommunity.id) {
         this.submitForm.communityId = this.currCommunity.id
       } else {
-        console.log('【调试】currCommunity 为空，需要选择小区');
+
         uni.showToast({ title: '请先选择小区', icon: 'none' });
       }
+    },
+
+    formatAddressTitle(address, prefix = '') {
+      if (!address) {
+        return '请选择地址'
+      }
+      const title = [prefix, address.title, address.detail].filter(Boolean).join(' ')
+      return title || '请选择地址'
+    },
+
+    formatAddressSubTitle(address) {
+      if (!address) {
+        return ''
+      }
+      return [address.name, address.phone].filter(Boolean).join(' ')
     },
 
     updateAddress(data, type) {
@@ -826,20 +853,15 @@ export default {
     },
 
     toAddAddress(type) {
-      let data = null
-      if (type == 'start') {
-        data = JSON.stringify(this.submitForm.startAddress)
-      }
-      else {
-        data = JSON.stringify(this.submitForm.endAddress)
-      }
+      let data = this.submitForm[type + 'Address']
+      data = data ? JSON.stringify(data) : '{}'
       uni.navigateTo({
         url: '/pages/API/address/add/add?data=' + data + '&type=' + type
       })
     },
 
     selectedStartAddress(prevExistAdd, nowExistAdd, arr) {
-      if (nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.endAddress.title + '-' + this.submitForm.endAddress.detail) {
+      if (this.submitForm.endAddress && nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.endAddress.title + '-' + this.submitForm.endAddress.detail) {
         this.showWarning('取送地址不能相同')
         return
       }
@@ -855,7 +877,7 @@ export default {
     },
 
     selectedEndAddress(prevExistAdd, nowExistAdd, arr) {
-      if (nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.startAddress.title + '-' + this.submitForm.startAddress.detail) {
+      if (this.submitForm.startAddress && nowExistAdd.provinceName + nowExistAdd.addressDetail == this.submitForm.startAddress.title + '-' + this.submitForm.startAddress.detail) {
         this.showWarning('取送地址不能相同')
         return
       }
@@ -871,11 +893,11 @@ export default {
     },
 
     getTags() {
-      console.log('【调试】getTags 被调用');
-      console.log('【调试】currCommunity=', this.currCommunity);
-      console.log('【调试】currCategory=', this.currCategory);
+
+
+
       if (!this.currCommunity || !this.currCommunity.id) {
-        console.log('【调试】currCommunity 为空，跳过 getTags');
+
         return;
       }
       getListTag({
@@ -883,18 +905,18 @@ export default {
         serviceType: this.submitForm.serviceType,
         category: this.currCategory
       }).then(res => {
-        console.log('【调试】getTags 请求成功:', res);
+
         this.tagList = [{ name: '其它', remark: '' }]
         this.tagList.unshift(...res.data)
       }).catch(err => {
-        console.log('【调试】getTags 请求失败:', err);
+
         this.showWarning(err)
       })
     },
 
     getAddresses() {
       getListAddress({ pageNum: 1, pageSize: 20 }).then(res => {
-        console.log(res);
+
         let rows = res.data
         this.startAddressList = this.mapFields(rows)
         this.endAddressList = this.mapFields(rows)
@@ -905,7 +927,7 @@ export default {
 
     fileClick(file) {
       file = file.fileItem
-      console.log(file);
+
       let imgsArray = [];
       imgsArray[0] = file.url;
       uni.previewImage({
@@ -915,7 +937,7 @@ export default {
     },
 
     oversize(files) {
-      console.log(files);
+
       this.showWarning('文件大小超出5MB')
     },
 
@@ -925,14 +947,30 @@ export default {
     },
 
     uploadSuccess(e) {
-      let data = e.data.data
-      data = JSON.parse(data)
-      let ossId = data.data.ossId
-      this.ossList.push(ossId)
+
+      try {
+        const responseStr = e.data.data
+        if (!responseStr) {
+          this.showDanger('上传返回为空，请检查网络或后端服务')
+          return
+        }
+        const response = JSON.parse(responseStr)
+        if (response.code !== 200 || !response.data) {
+          this.showDanger(response.msg || '上传失败，请检查 OSS 配置')
+          return
+        }
+        const ossId = response.data.ossId
+        if (ossId) {
+          this.ossList.push(ossId)
+        }
+      } catch (err) {
+        console.error('【调试】上传结果解析失败:', err)
+        this.showDanger('上传结果解析失败')
+      }
     },
 
     onWeightChange(e) {
-      console.log(e);
+
       if (e == 2) {
         this.submitForm.weight = '小于2KG'
       } else if (e == 20) {
@@ -1018,15 +1056,15 @@ export default {
     },
 
     viewFile(item) {
-      console.log(item);
+
       uni.openDocument({
         filePath: item.path,
         showMenu: true,
         success: function (res) {
-          console.log('打开文档成功');
+
         },
         fail(err) {
-          console.log(err);
+
           uni.showToast({
             title: "文件打开失败",
             icon: 'none'
@@ -1052,7 +1090,7 @@ export default {
         count: 5 - fileList.length,
         type: "file",
         success: res => {
-          console.log(res);
+
           let tempFiles = res.tempFiles
           for (var i = 0; i < tempFiles.length; i++) {
             let item = tempFiles[i]
@@ -1082,7 +1120,7 @@ export default {
               },
               header: that.headers,
               success(upRes) {
-                console.log(upRes);
+
                 let data = JSON.parse(upRes.data)
                 data = data.data
 

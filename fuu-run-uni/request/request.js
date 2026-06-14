@@ -3,14 +3,23 @@ import {
 } from '@/utils/utils.js';
 import {checkLogin,xcxLogin,getInfo,login} from "@/request/apis/login.js";
 
-// 全局请求封装 http://localhost:8081
-const domain = '192.168.1.158' //使用localhost或局域网ip
-// const domain = '你的域名'
-const base_url = 'http://' + domain + ':8081'
-// const base_url = 'https://' + domain + '/dev' // 部署环境
+// 全局请求封装
+// 域名与协议通过环境变量注入，默认用于本地开发（微信开发者工具模拟器）
+// 生产构建前请在 .env.production 中配置真实域名
+const apiDomain = import.meta.env.VITE_API_DOMAIN || 'localhost:8081'
+const apiProtocol = import.meta.env.VITE_API_PROTOCOL || 'http'
+const base_url = `${apiProtocol}://${apiDomain}`
+
+const wsDomain = import.meta.env.VITE_WS_DOMAIN || 'localhost:4400'
+const wsProtocol = import.meta.env.VITE_WS_PROTOCOL || 'ws'
+const ws_url = `${wsProtocol}://${wsDomain}/ws`
+
+// 示例：
+// 本地开发：VITE_API_DOMAIN=localhost:8081，VITE_API_PROTOCOL=http
+// 真机调试/生产：VITE_API_DOMAIN=your-domain.com，VITE_API_PROTOCOL=https
+// WebSocket 同理：wss://your-domain.com/ws
 export const upload_url = base_url + '/system/oss/upload'
-export const ws_url = 'ws://'+ domain +':4400'
-// export const ws_url = 'wss://'+ domain +'/ws' // 部署环境
+export { ws_url }
 
 function uploadFile1(filePath, formData) {
 	return new Promise((resolve, reject) => {
@@ -59,21 +68,26 @@ function uploadFile1(filePath, formData) {
 				}
 			},
 			fail: function(err) {
-				if (err.errMsg != null && err.errMsg.indexOf("request:fail") >= 0) {
-					uni.showToast({
-						title: err.msg,
-						icon: 'none',
-						duration: 1000
-					})
-					reject(null)
-				} else {
-					uni.showToast({
-						title: err.msg,
-						icon: 'none',
-						duration: 1000
-					})
-					reject(err)
+				let msg = '网络请求失败，请检查网络';
+				if (err && err.errMsg) {
+					if (err.errMsg.indexOf('timeout') >= 0 || err.errMsg.indexOf('超时') >= 0) {
+						msg = '请求超时，请检查网络后重试';
+					} else if (err.errMsg.indexOf('fail') >= 0) {
+						if (err.errMsg.indexOf('ssl') >= 0 || err.errMsg.indexOf('SSL') >= 0) {
+							msg = '安全连接失败，请检查网络或稍后重试';
+						} else if (err.errMsg.indexOf('disconnect') >= 0 || err.errMsg.indexOf('connection') >= 0) {
+							msg = '服务器连接失败，请检查网络后重试';
+						} else {
+							msg = '网络连接失败，请检查网络后重试';
+						}
+					}
 				}
+				uni.showToast({
+					title: msg,
+					icon: 'none',
+					duration: 2500
+				})
+				reject({ msg: msg, origin: err })
 			}
 		})
 	});
@@ -105,23 +119,23 @@ function request1(params) {
 				title: "加载中..."
 			})
 		}
-		console.log('【调试】发起请求:', base_url + url, 'method:', method, 'data:', data);
+
 		uni.request({
 			url: base_url + url,
 			method: method,
 			header: header,
 			data: data,
 			success(response) {
-				console.log('【调试】请求响应:', response);
+
 				const res = response.data
 				// 根据返回的状态码做出对应的操作
 				if (res.code == 200) {
-					console.log('【调试】请求成功 code=200');
+
 					resolve(res);
 				} else {
 					switch (res.code) {
 						case 401:
-								console.log('【调试】请求返回 401，触发登录');
+
 							// 清除旧token，跳转首页重新登录
 							uni.removeStorageSync("token");
 							uni.reLaunch({
@@ -135,25 +149,46 @@ function request1(params) {
 							})
 							break;
 						case 500:
-							console.log('【调试】请求返回 500');
-							reject(res.msg);
+
+							uni.showToast({
+								title: res.msg || '服务器繁忙，请稍后重试',
+								icon: 'none',
+								duration: 2500
+							});
+							reject(res.msg || '服务器繁忙，请稍后重试');
 							break
 						default:
-							// uni.showToast({
-							// 	title: res.msg,
-							// 	duration: 2000,
-							// 	icon: "none"
-							// })
+							uni.showToast({
+								title: res.msg || '请求异常',
+								duration: 2000,
+								icon: "none"
+							})
+							reject(res.msg || '请求异常');
 							break;
 					}
 				}
 			},
 			fail(err) {
-				console.log('【调试】请求失败:', err)
-				reject(err);
+
+				let msg = '网络请求失败，请检查网络';
+				if (err && err.errMsg) {
+					if (err.errMsg.indexOf('timeout') >= 0 || err.errMsg.indexOf('超时') >= 0) {
+						msg = '请求超时，请检查网络后重试';
+					} else if (err.errMsg.indexOf('fail') >= 0) {
+						if (err.errMsg.indexOf('ssl') >= 0 || err.errMsg.indexOf('SSL') >= 0) {
+							msg = '安全连接失败，请检查网络或稍后重试';
+						} else if (err.errMsg.indexOf('disconnect') >= 0 || err.errMsg.indexOf('connection') >= 0) {
+							msg = '服务器连接失败，请检查网络后重试';
+						} else {
+							msg = '网络连接失败，请检查网络后重试';
+						}
+					}
+				}
+				uni.showToast({ title: msg, icon: 'none', duration: 2500 });
+				reject({ msg: msg, origin: err });
 			},
 			complete() {
-		
+				uni.hideLoading();
 			}
 		});
 	});

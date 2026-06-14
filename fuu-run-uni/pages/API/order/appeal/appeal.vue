@@ -135,7 +135,7 @@
 		},
 		onLoad(options) {
 			// this.skeletonLoading = true
-			console.log(options);
+
 			this.form.orderId = options.orderId
 			// this.getList(options.orderId)
 		},
@@ -143,11 +143,11 @@
 			
 		},
 		onUnload() {
-			console.log('onUnload');
+
 			this.defaultUploadList = []
 		},
 		onHide() {
-			console.log('onHide');
+
 		},
 		methods: {
 			previewAppealedImage(index,index1) {
@@ -160,7 +160,7 @@
 			showActionProcess() {
 				this.btnListLoading = true
 				getAppealOrder(this.form.orderId).then(res => {
-					console.log(res);
+
 					this.appealList = res.data
 					this.visible1 = true
 				}).catch(err => {
@@ -173,7 +173,7 @@
 			submit() {
 				this.btnSubmitLoading = true
 				postAppealOrder(this.form).then(res => {
-					console.log(res);
+
 					this.showSuccess("提交成功，请耐心等待")
 					setTimeout(() => {
 						uni.navigateBack()
@@ -192,7 +192,7 @@
 			
 			fileClick(file) {
 				file = file.fileItem
-				console.log(file);
+
 				let imgsArray = [];
 				imgsArray[0] = file.url;
 				uni.previewImage({
@@ -201,7 +201,7 @@
 				});
 			},
 			oversize(files) {
-				console.log(files);
+
 				this.showWarning('文件大小超出5MB')
 			},
 			uploadDelete(e) {
@@ -209,7 +209,7 @@
 				this.form.ossAppealList.splice(index, 1)
 			},
 			uploadSuccess(e) {
-				console.log(e);
+
 				let data = e.data.data
 				data = JSON.parse(data)
 				let ossId = data.data.ossId

@@ -139,7 +139,11 @@ public class OrderController extends BaseController {
     @GetMapping("/detail/{orderId}")
     @SaCheckPermission("order:order:detail")
     public R<OrderDetailVO> detail(@PathVariable Long orderId) {
-        return R.ok(orderMainService.getDetail(orderId));
+        OrderDetailVO detail = orderMainService.getDetail(orderId);
+        if (detail == null) {
+            return R.fail("订单不存在");
+        }
+        return R.ok(detail);
     }
 
     /**
@@ -151,7 +155,11 @@ public class OrderController extends BaseController {
     @GetMapping("/accept/{orderId}")
     @SaCheckPermission("order:order:accept")
     public R<Void> accept(@PathVariable Long orderId) {
-        orderMainService.accept(orderId);
+        try {
+            orderMainService.accept(orderId);
+        } catch (NullPointerException e) {
+            return R.fail("订单不存在");
+        }
         return R.ok();
     }
 
@@ -164,7 +172,11 @@ public class OrderController extends BaseController {
     @GetMapping("/delivery/{orderId}")
     @SaCheckPermission("order:order:delivery")
     public R<Void> delivery(@PathVariable Long orderId) {
-        orderMainService.delivery(orderId);
+        try {
+            orderMainService.delivery(orderId);
+        } catch (NullPointerException e) {
+            return R.fail("订单不存在");
+        }
         return R.ok();
     }
 
@@ -203,7 +215,11 @@ public class OrderController extends BaseController {
     @GetMapping("/confirm/{orderId}")
     @SaCheckPermission("order:order:confirm")
     public R<Void> confirm(@PathVariable Long orderId) {
-        orderMainService.confirm(orderId);
+        try {
+            orderMainService.confirm(orderId);
+        } catch (NullPointerException e) {
+            return R.fail("订单不存在");
+        }
         return R.ok();
     }
 
@@ -216,7 +232,12 @@ public class OrderController extends BaseController {
     @GetMapping("/phone/{orderId}")
     @SaCheckPermission("order:order:phone")
     public R<Map<String, String>> phone(@PathVariable Long orderId) {
-        String phone = orderMainService.phone(orderId);
+        String phone;
+        try {
+            phone = orderMainService.phone(orderId);
+        } catch (NullPointerException e) {
+            return R.fail("订单不存在");
+        }
         Map<String, String> ajax = new HashMap<>();
         ajax.put("phone", phone);
         return R.ok(ajax);

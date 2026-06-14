@@ -94,6 +94,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     @Override
     public User selectUserByUid(Long uid) {
         User user = userMapper.selectById(uid);
+        if (user == null) {
+            return null;
+        }
         if (Objects.equals(user.getDeviceType(), DeviceType.PC.getCode())) {
             UserPc userPc = userPcMapper.selectOne(new LambdaQueryWrapper<UserPc>()
                     .eq(UserPc::getUid, uid));

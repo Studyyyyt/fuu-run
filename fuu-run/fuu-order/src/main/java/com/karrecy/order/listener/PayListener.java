@@ -21,12 +21,11 @@ import com.karrecy.order.service.IOrderPaymentService;
 import com.karrecy.order.service.IOrderProgressService;
 import com.karrecy.system.service.IUserService;
 import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +33,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 
@@ -50,6 +50,9 @@ public class PayListener implements ApplicationListener<ApplicationReadyEvent> {
     private IUserService userService;
     private WxHelper wxHelper;
 
+    @Qualifier("queueTaskExecutor")
+    private final Executor queueTaskExecutor;
+
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         subscribe(QueueNames.ORDER_PAY_SUCCESS);
@@ -62,7 +65,7 @@ public class PayListener implements ApplicationListener<ApplicationReadyEvent> {
         QueueUtils.subscribeBlockingQueue(queueName, (String data) -> {
             // 观察接收时间
             log.info("通道: {}, 收到数据: {}", queueName, data);
-            // 使用异步方式处理回调
+            // 使用自定义线程池异步处理回调，避免占用默认 ForkJoinPool
             CompletableFuture.runAsync(() -> {
                 try {
                     switch (queueName) {
@@ -76,7 +79,7 @@ public class PayListener implements ApplicationListener<ApplicationReadyEvent> {
                 } catch (Exception e) {
                     log.error("处理队列消息失败(支付回调）: {}", e.getMessage(), e);
                 }
-            });
+            }, queueTaskExecutor);
 //            switch (queueName) {
 //                case QueueNames.ORDER_PAY_SUCCESS:
 //                    paySuccess(data);
@@ -123,6 +126,7 @@ public class PayListener implements ApplicationListener<ApplicationReadyEvent> {
             log.error("用户支付成功，但更新订单失败，{}", e.getMessage());
         }
     }
+    @Transactional(rollbackFor = Exception.class)
     public void refundSuccess(String orderNum) {
         Long orderId = Long.valueOf(orderNum);
         log.info("事件监听，订单id为：{}",orderId);

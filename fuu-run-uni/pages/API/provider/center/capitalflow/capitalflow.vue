@@ -97,7 +97,7 @@
 			let temp = this.queryParams
 			temp.params = JSON.stringify(temp.params)
 		  	getListCapital(temp).then(res => {
-		  		console.log(res);
+
 		  		this.total = res.total
 		  		let data = res.rows
 		  		this.rows.push(...data)

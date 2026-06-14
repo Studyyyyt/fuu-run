@@ -19,6 +19,7 @@
         <result column="total_payment" property="totalPayment" />
         <result column="total_refund" property="totalRefund" />
         <result column="platform_profit" property="platformProfit" />
+        <result column="agent_profit" property="agentProfit" />
         <result column="provider_profit" property="providerProfit" />
         <result column="total_visits" property="totalVisits" />
         <result column="unique_visitors" property="uniqueVisitors" />

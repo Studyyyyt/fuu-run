@@ -2,12 +2,12 @@
   <view @click="toProfile" class="container">
     <view class="left">
       <view class="nickname">
-        {{userInfo.userWx.nickname}}
+        {{userInfo?.userWx?.nickname || ''}}
         <nut-icon size="10px" name="rect-right"></nut-icon>
       </view>
-      <view class="desc">{{userInfo.comesTime}}</view>
+      <view class="desc">{{userInfo?.comesTime || '欢迎使用'}}</view>
     </view>
-    <image class="avatar" :src="userInfo.userWx.avatar" />
+    <image class="avatar" :src="userInfo?.userWx?.avatar || '/static/profile/genderless.png'" />
   </view>
 
 <view @click="toCenter" v-if="userInfo?.userWx?.isProvider === 1" class="cellBox">
@@ -181,13 +181,20 @@
 					url:"/pages/API/user/profile/profile"
 				})
 			},
+			onOk() {
+				this.showAgentPop = false;
+			},
 			initData(){
-				this.userInfo = this.$store.state.userInfo;
+				let storeUserInfo = this.$store.state.userInfo;
+				this.userInfo = storeUserInfo || { userWx: {} };
 				this.userInfo.comesTime = this.getRegisterTimeMessage(this.userInfo.createTime)
-				console.log(this.userInfo);
-				console.log(this.userInfo);
+
+
 			},
 			getRegisterTimeMessage(createTime) {
+			  if (!createTime) {
+			    return '欢迎使用';
+			  }
 			  return dayjs().diff(dayjs(createTime), 'day') < 1
 			    ? '欢迎使用'
 			    : `您已经使用 ${dayjs(createTime).toNow(true)}啦！`;
@@ -195,7 +202,6 @@
 		}
 	}
 </script>
-// ... existing code ...
 
 <style>
 button{padding: 0;margin: 0;line-height: inherit;}
@@ -316,83 +322,3 @@ page {
   display: none;
 }
 </style>
-<!-- <style>
-.fl {
-	float: left;
-}
-.fr {
-	float: right;
-}
-.cellBox {
-	width: 90%;
-	padding: 16px 10px;
-	position: relative;   /* 防止浮动影响父容器 */
-	left: 5%;
-	box-sizing: border-box;
-}
-.cellTitle {
-	height: 30px;
-	line-height: 30px;
-	margin-left: 10px;
-	font-size: large;
-	vertical-align: middle;
-}
-.cellDesc {
-	height: 30px;
-	line-height: 30px;
-	vertical-align: middle;
-	font-size: medium;
-	color: gray;
-}
-.cellImg {
-	width: 30px;
-	height: 30px;
-	vertical-align: middle;
-}
-
-.cellRight {
-	margin-left: 10px;
-	width: 16px;
-	margin-top: 7px;
-	height: 16px;
-	vertical-align: middle;
-}
-.nut-icon{
-	vertical-align: middle;
-}
-.nickname{
-	display: inline-block;
-	width: 100%;
-	height: 45px;
-	line-height: 45px;
-	vertical-align: middle;
-	font-weight: bolder;
-	font-size: x-large;
-	white-space: nowrap; /* 禁止换行 */
-	overflow: hidden; /* 超出部分隐藏 */
-	text-overflow: ellipsis; /* 超出部分显示省略号 */
-}
-.desc {
-	width: 100%;
-	height: 25px;
-	line-height: 25px;
-}
-.container {
-  display: flex; /* 使用 flex 布局 */
-  align-items: center; /* 垂直居中对齐 */
-  justify-content: space-between; /* 左右两边水平对齐 */
-  padding: 10px 30px;
-}
-
-.left {
-  display: flex;
-  flex-direction: column; /* 垂直排列 */
-  max-width: calc(100% - 100px);
-}
-
-.avatar {
-  width: 70px; /* 头像宽度 */
-  height: 70px; /* 头像高度 */
-  border-radius: 50%; /* 圆形头像 */
-}
-</style -->>

@@ -70,12 +70,12 @@ public class MoneyRecodeServiceImpl extends ServiceImpl<MoneyRecodeMapper, Money
     @Override
     public void  handle(MoneyRecode moneyRecode) {
         Long uid = LoginHelper.getUserId();
+        MoneyRecode moneyRecodeDB = moneyRecodeMapper.selectById(moneyRecode.getId());
         //是否有正处理的申请
-        MoneyRecode lastCode = lastRecodeByUid(uid);
+        MoneyRecode lastCode = lastRecodeByUid(moneyRecodeDB.getUid());
         if (ObjectUtil.isNotNull(lastCode) && ObjectUtil.equals(lastCode.getStatus(), Status.PENDING.getCode())) {
             throw new ServiceException("有正在处理的提现申请");
         }
-        MoneyRecode moneyRecodeDB = moneyRecodeMapper.selectById(moneyRecode.getId());
         User user = userService.selectUserByUid(moneyRecodeDB.getUid());
         moneyRecodeDB.setStatus(moneyRecode.getStatus());
         moneyRecodeDB.setUpdateId(uid);

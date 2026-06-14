@@ -181,19 +181,19 @@
 		},
 		watch:{
 			"$store.state.appLaunch": function(val, oldval) {
-					console.log(val,oldval);
+
 					if(val) {
 						this.initCommunity()
 					}
 			}
 		},
 		mounted() {
-			console.log("mounted");
+
 			this.initCommunity()
 
 		},
 		onLoad() {
-			console.log("index onLoad");
+
 			getCarousel().then(res => {
 				this.list = res.data
 			})
@@ -202,7 +202,7 @@
 				  this.initCommunity()
 				  this.initWeather()
 				clearInterval(checkOperationStatus);
-				console.log('首页的js文件中的代码执行');
+
 			  }
 			}, 100); // 每100毫秒检查一次状态变化
 
@@ -219,7 +219,7 @@
 			switchServiceTab(index) {
 				this.activeServiceTab = index;
 				// TODO: 根据服务类型切换展示内容
-				console.log('切换服务类型:', this.serviceTabs[index].name);
+
 			},
 			toLogin() {
 				uni.navigateTo({
@@ -306,7 +306,7 @@
 			},
 			initCommunity(){
 				let currCommunity = this.$store.state.currCommunity;
-				console.log(currCommunity);
+
 				if(currCommunity == null) {
 
 				}
@@ -315,28 +315,28 @@
 				}
 			},
 			initWeather() {
-				console.log('initWeather');
+
 				let temp = this.$store.state.weather || null;
 				if(temp !== null && temp != '') {
 					this.weather = temp
 				}else {
 					let community = this.$store.state.currCommunity
-					console.log(community);
+
 					if(community !== null && community != '') {
-						console.log(222);
+
 						getWeatherByAdcode(community.adcode).then(res => {
-							console.log(res);
+
 							this.$store.commit('setWeather',res.data)
 							this.weather = res.data
 						})
 					}
 				}
-				console.log(this.weather);
+
 			},
 
 			loadCommunityByStore(){
 				this.currCommunity = toRaw(this.$store.state.currCommunity);
-				console.log(this.currCommunity);
+
 			},
 
 
@@ -346,12 +346,12 @@
 				})
 			},
 			getPhoneNumber(e) {
-				console.log(e);
+
 				let code = null
 				if(e.detail == undefined) code = e
 				else code = e.detail.code
 				getBindPhone({phoneCode:code}).then(res => {
-					console.log(res);
+
 					this.showBindPhoneDialog = false;
 					this.$store.commit('setNeedBindPhone', false);
 					// 刷新用户信息
@@ -764,38 +764,3 @@ page {
   }
 }
 </style>
-/* <style>
-	.nut-icon{
-		vertical-align: middle;
-	}
-	.ellipsisc {
-		  display: inline-block;
-		  width: 120px; /* 设置容器宽度 */
-		  white-space: nowrap;
-		  overflow: hidden;
-		  text-overflow: ellipsis;
-		}
-	.gridIcon {
-		width: 40px;
-		height: 40px;
-	}
-</style> */
-// <style lang="scss">
-
-//   .nut-swiper-item {
-//     line-height: 200px;
-//     image {
-//       width: 100%;
-//       height: 100%;
-//     }
-//   }
-//   .nut-grid-item__text {
-// 	  font-size: medium !important;
-// 	  font-weight: bold !important;
-//   }
-//   .nut-icon__img {
-// 	  width: 50px !important;
-// 	  height: 50px !important;
-// 	  border-radius: 5px;
-//   }
-// </style>

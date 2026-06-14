@@ -60,7 +60,7 @@ const PermissionPage: React.FC = () => {
   const onCheck = (checked: any, info: any) => {
     const checkedKeys = Array.isArray(checked) ? checked : checked.checked;
     setCheckedKeys(checkedKeys);
-    console.log('选中的权限:', checkedKeys, info);
+
   };
 
   // 处理保存权限

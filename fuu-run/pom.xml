@@ -261,62 +261,6 @@
                 <version>${bouncycastle.version}</version>
             </dependency>
 
-<!--            &lt;!&ndash; 定时任务 &ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-job</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
-<!--            &lt;!&ndash; 代码生成&ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-generator</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
-<!--            &lt;!&ndash; 核心模块&ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-framework</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
-<!--            &lt;!&ndash; 系统模块&ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-system</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
-<!--            &lt;!&ndash; 通用工具&ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-common</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
-<!--            &lt;!&ndash; OSS对象存储模块 &ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-oss</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
-<!--            &lt;!&ndash; SMS短信模块 &ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-sms</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
-<!--            &lt;!&ndash; demo模块 &ndash;&gt;-->
-<!--            <dependency>-->
-<!--                <groupId>com.ruoyi</groupId>-->
-<!--                <artifactId>ruoyi-demo</artifactId>-->
-<!--                <version>${ruoyi-vue-plus.version}</version>-->
-<!--            </dependency>-->
-
         </dependencies>
     </dependencyManagement>
     <modules>
@@ -326,10 +270,7 @@
         <module>fuu-order</module>
         <module>fuu-payment</module>
         <module>fuu-common</module>
-<!--        <module>ruoyi-demo</module>-->
-<!--        <module>ruoyi-extend</module>-->
         <module>fuu-oss</module>
-<!--        <module>ruoyi-sms</module>-->
     </modules>
     <packaging>pom</packaging>
 

@@ -87,7 +87,7 @@
 	  methods: {
 		  getWalletInit() {
 			  getWallet().then(res => {
-				  console.log(res);
+
 				  this.wallet = res.data
 			  })
 

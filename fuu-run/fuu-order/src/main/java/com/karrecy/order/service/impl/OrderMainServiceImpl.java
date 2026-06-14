@@ -59,6 +59,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static com.karrecy.common.enums.OrderStatus.CANCELED;
+import static com.karrecy.common.enums.OrderStatus.DELIVERED;
 
 /**
  * <p>
@@ -141,7 +142,7 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
         //判断学校状态
         Community communityDB = communityMapper.selectById(orderSubmitDTO.getCommunityId());
         if (communityDB == null) {
-            log.error("没有找到小区,id:{}",communityDB.getId());
+            log.error("没有找到小区,id:{}",orderSubmitDTO.getCommunityId());
             throw new OrderException("没有找到该小区");
         }
         if (ObjectUtil.equals(communityDB.getStatus(), Status.DISABLE.getCode())) {
@@ -368,6 +369,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
     public OrderDetailVO getDetail(Long orderId) {
         Long uid = LoginHelper.getUserId();
         OrderMain orderMainDB = orderMainMapper.selectById(orderId); //订单基本表
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         Long userId = orderMainDB.getUserId();
         LoginUser loginUser = LoginHelper.getLoginUser();
         Long providerId = orderMainDB.getProviderId();
@@ -437,6 +441,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
     @Override
     public PayedVO payAgain(Long orderId) {
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         if (!orderMainDB.getStatus().equals(OrderStatus.PENDING_PAYMENT.getCode())) {
             throw new OrderException("订单状态已改变，无法支付");
         }
@@ -459,6 +466,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
         if (StringUtils.isBlank(cancelReason)) cancelReason = "未给出理由";
         Long uid = LoginHelper.getUserId();
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         OrderPayment orderPaymentDB = orderPaymentMapper.selectById(orderId);
         OrderProgress orderProgressDB = orderProgressMapper.selectById(orderId);
         Integer status = orderMainDB.getStatus();
@@ -619,6 +629,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
                 throw new OrderException("订单正在处理中，请稍后重试");
             }
             OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+            if (ObjectUtil.isNull(orderMainDB)) {
+                throw new OrderException("订单不存在");
+            }
             Community communityDB = communityMapper.selectById(orderMainDB.getCommunityId());
             //判断当前小区是否运营中
             if (!ObjectUtil.equals(communityDB.getStatus(),Status.OK.getCode())) {
@@ -697,6 +710,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
     @Override
     public void delivery(Long orderId) {
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         Community communityDB = communityMapper.selectById(orderMainDB.getCommunityId());
         //判断当前小区是否运营中
         if (!ObjectUtil.equals(communityDB.getStatus(),Status.OK.getCode())) {
@@ -742,6 +758,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
         Long orderId = orderCompleteDTO.getOrderId();
         Long uid = LoginHelper.getUserId();
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         if (!ObjectUtil.equals(orderMainDB.getStatus(),OrderStatus.DELIVERING.getCode())) {
             throw new OrderException("当前状态不可完成");
         }
@@ -789,7 +808,7 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
         List<WxMaSubscribeMessage.MsgData> msgData = wxHelper.buildOrderStatusData(
                 orderId,
                 orderMainDB.getTag(),
-                OrderStatus.getString(CANCELED.getCode()),
+                OrderStatus.getString(DELIVERED.getCode()),
                 "订单已送达，请及时查看凭证"
         );
         UserWx orderUser = userWxMapper.selectOne(new LambdaQueryWrapper<UserWx>().eq(UserWx::getUid, orderMainDB.getUserId()));
@@ -810,6 +829,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
         Long orderId = orderCompleteDTO.getOrderId();
         Long uid = LoginHelper.getUserId();
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         // 校验用户权限
         if (!ObjectUtil.equals(orderMainDB.getProviderId(),uid)) {
             throw new OrderException("没有该权限");
@@ -849,6 +871,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
     @Transactional(rollbackFor = Exception.class)
     public void confirm(Long orderId) {
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         Long uid = LoginHelper.getUserId();
         User user = userMapper.selectById(uid);
         //校验用户权限
@@ -927,6 +952,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
     @Override
     public String phone(Long orderId) {
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         Long uid = LoginHelper.getUserId();
         //用户获取服务者
         if (ObjectUtil.equals(orderMainDB.getUserId(),uid)) {
@@ -967,6 +995,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
     @Override
     public String cancelbefore(Long orderId) {
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         Long uid = LoginHelper.getUserId();
         String result = "";
         if (ObjectUtil.equals(orderMainDB.getUserId(),uid)) {
@@ -1002,6 +1033,9 @@ public class OrderMainServiceImpl extends ServiceImpl<OrderMainMapper, OrderMain
     @Transactional(rollbackFor = Exception.class)
     public void refund(Long orderId, BigDecimal amount) {
         OrderMain orderMainDB = orderMainMapper.selectById(orderId);
+        if (ObjectUtil.isNull(orderMainDB)) {
+            throw new OrderException("订单不存在");
+        }
         OrderPayment orderPaymentDB = orderPaymentMapper.selectById(orderId);
         if (orderPaymentDB.getPaymentStatus().equals(PayStatus.REFUND_IN_PROGRESS)
         || orderPaymentDB.getPaymentStatus().equals(PayStatus.REFUNDED)) {

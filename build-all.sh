@@ -49,21 +49,22 @@ echo ""
 # 检查 .env 文件是否存在
 echo -e "${BLUE}[2/6] 检查配置文件...${NC}"
 ENV_FILE=""
-if [ -f ".env" ]; then
-    ENV_FILE=".env"
-    echo -e "${GREEN}✓ 项目根目录 .env 已存在${NC}"
-elif [ -f "deploy/.env" ]; then
+if [ -f "deploy/.env" ]; then
     ENV_FILE="deploy/.env"
     echo -e "${GREEN}✓ deploy/.env 已存在${NC}"
 else
-    echo -e "${YELLOW}⚠ .env 文件不存在，正在从模板创建...${NC}"
+    echo -e "${YELLOW}⚠ deploy/.env 文件不存在。${NC}"
     if [ -f "deploy/.env.example" ]; then
-        cp deploy/.env.example deploy/.env
-        echo -e "${YELLOW}⚠ 请编辑 deploy/.env 文件，填入你的配置后再运行此脚本。${NC}"
-        echo "   关键配置项：MYSQL_PASSWORD、JWT_SECRET_KEY、WX_APPID、WX_SECRET"
+        echo -e "${YELLOW}⚠ 请先运行交互式配置脚本生成 deploy/.env：${NC}"
+        echo ""
+        echo -e "   ${GREEN}./scripts/setup-env.sh${NC}"
+        echo ""
+        echo "   该脚本会引导你填写 MySQL 密码、JWT 密钥、微信小程序、微信支付等必填配置。"
+        echo "   配置完成后再重新运行本脚本。"
         exit 1
     else
-        echo -e "${YELLOW}⚠ .env 文件不存在，使用默认配置继续...${NC}"
+        echo -e "${RED}[错误] 未找到 deploy/.env.example 模板！${NC}"
+        exit 1
     fi
 fi
 echo ""
@@ -93,6 +94,12 @@ echo ""
 echo -e "${GREEN}✓ 后端编译成功${NC}"
 echo ""
 
+# 复制编译产物到 deploy 目录
+echo -e "${BLUE}复制后端编译产物到 deploy/app/ ...${NC}"
+cp "${SCRIPT_DIR}/fuu-run/fuu-admin/target/fuu-admin.jar" "${SCRIPT_DIR}/deploy/app/app.jar"
+echo -e "${GREEN}✓ 已复制 fuu-admin.jar → deploy/app/app.jar${NC}"
+echo ""
+
 # 编译前端
 echo -e "${BLUE}[4/6] 编译管理后台前端...${NC}"
 echo ""
@@ -120,13 +127,14 @@ else
 
     echo -e "${GREEN}✓ 前端编译成功${NC}"
     cd "$SCRIPT_DIR"
+
+    # 复制前端编译产物到 deploy/app/dist/
+    echo -e "${BLUE}复制前端编译产物到 deploy/app/dist/ ...${NC}"
+    mkdir -p "${SCRIPT_DIR}/deploy/app/dist"
+    cp -r "${SCRIPT_DIR}/fuu-run-admin/dist"/* "${SCRIPT_DIR}/deploy/app/dist/"
+    echo -e "${GREEN}✓ 已复制前端 dist → deploy/app/dist${NC}"
 fi
 echo ""
-
-# 复制 .env 到 deploy/（确保 deploy/ 目录有配置）
-if [ -n "$ENV_FILE" ] && [ "$ENV_FILE" = ".env" ]; then
-    cp .env deploy/.env
-fi
 
 # 重建并启动服务
 echo -e "${BLUE}[5/6] 重新构建并启动 Docker 服务...${NC}"

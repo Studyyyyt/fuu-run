@@ -47,7 +47,13 @@ public class UserPcController extends BaseController {
     @SaCheckPermission("system:userpc:resetPwd")
     public R<Void> resetPwd(@PathVariable Long uId) {
         User user = userService.selectUserByUid(uId);
+        if (user == null) {
+            return R.fail("用户不存在");
+        }
         UserPc userPc = user.getUserPc();
+        if (userPc == null) {
+            return R.fail("用户不存在");
+        }
         userPc.setPassword(BCrypt.hashpw(userPc.getPhone()));
         return toAjax(userPcService.updatePcUser(userPc));
     }
@@ -66,7 +72,7 @@ public class UserPcController extends BaseController {
         } else if (StringUtils.isNotEmpty(userPc.getPhone()) && !userPcService.checkPhoneUnique(userPc)) {
             return R.fail("新增用户'" + userPc.getPhone() + "'失败，手机号码已存在");
         } else if (StringUtils.isNotEmpty(userPc.getEmail()) && !userPcService.checkEmailUnique(userPc)) {
-            return R.fail("新增用户'" + userPc.getPhone() + "'失败，邮箱已存在");
+            return R.fail("新增用户'" + userPc.getEmail() + "'失败，邮箱已存在");
         }
         userPc.setId(null);
         userPc.setPassword(BCrypt.hashpw(userPc.getPassword()));

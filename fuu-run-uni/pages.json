@@ -84,17 +84,6 @@
 			}
 		},
 		{
-			"path": "pages/API/order/test/test",
-			"style": {
-				"navigationBarTitleText": "万能帮",
-				"navigationBarTextStyle": "white",
-				"navigationStyle": "default",
-				"backgroundColorBottom": "#f8f8f8",
-				"backgroundColorTop": "#b300fa",
-				"navigationBarBackgroundColor": "#b300fa"
-			}
-		},
-		{
 			"path": "pages/API/user/profile/profile",
 			"style": {
 				"navigationBarTitleText": "个人信息",

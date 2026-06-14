@@ -78,7 +78,7 @@ public class RegionController extends BaseController {
      * @return 小区区域列表
      */
     @GetMapping("/list/user")
-    @SaCheckPermission("address:communityRegion:list:user")
+    @SaCheckPermission("address:region:list:user")
     public R<List<CommunityRegion>> listUser(CommunityRegion communityRegion) {
 
         List<CommunityRegion> communityRegions = communityRegionService.selectCommunityRegionList(communityRegion);

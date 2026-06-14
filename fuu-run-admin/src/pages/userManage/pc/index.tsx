@@ -212,7 +212,7 @@ const UserPcList: React.FC = () => {
   // 处理函数
   const handleAdd = async (fields: API.UserPc) => {
     const hide = message.loading('正在添加...');
-    console.log(fields);
+
     try {
       const res = await addAgent({
         ...fields,
@@ -371,7 +371,7 @@ const UserPcList: React.FC = () => {
               }
             });
 
-            console.log('查询参数:', cleanParams);
+
 
             const res = await listPc(cleanParams);
             return {

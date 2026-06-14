@@ -111,7 +111,7 @@
 			submit() {
 				this.btnLoading = true
 				providerSubmit(this.form).then(res => {
-					console.log(res);
+
 					this.showSuccess("提交成功")
 					setTimeout(() => {
 						uni.navigateBack()
@@ -141,7 +141,7 @@
 			},
 			imageClick(file) {
 				file = file.fileItem
-				console.log(file);
+
 				let imgsArray = [];
 				imgsArray[0] = file.url;
 				uni.previewImage({
@@ -150,21 +150,21 @@
 				});
 			},
 			oversize(files) {
-				console.log(files);
+
 				uni.showToast({
 					title: '文件大小超出5MB',
 					icon: 'none'
 				})
 			},
 			uploadIdCardFrontSuccess(e) {
-				console.log(e);
+
 				let data = e.data.data
 				data = JSON.parse(data)
 				let url = data.data.url
 				this.form.idCardFrontUrl = url
 			},
 			uploadIdCardBackSuccess(e) {
-				console.log(e);
+
 				let data = e.data.data
 				data = JSON.parse(data)
 				let url = data.data.url

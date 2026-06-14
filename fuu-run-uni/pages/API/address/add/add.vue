@@ -131,21 +131,23 @@
 			}
 		},
 		onLoad(options) {
-			console.log(options);
+
 			this.initData()
-			if(options.data != undefined) {
-				options.data = JSON.parse(options.data)
-				this.initDataFromOrder(options)
+			if(options.data && options.data !== 'null' && options.data !== 'undefined') {
+				let data = JSON.parse(options.data)
+				if (data && typeof data === 'object') {
+					this.initDataFromOrder(data, options.type)
+				}
 			}
-	
+
 		},
 		onReachBottom() {
 			
 		},
 		methods: {
 			test(e,value) {
-				// console.log(e);
-				// console.log(value);
+				// void 0;
+				// void 0;
 				// this.submitForm.isDefault = value
 	
 			},
@@ -189,7 +191,7 @@
 				let form = this.submitForm
 				form.isDefault = form.isDefault ? 1 : 0
 				postAddAddress(form).then(res => {
-					console.log(res);
+
 					form.isDefault = form.isDefault == 1 ? true : false
 					this.showSuccess('添加成功')
 					setTimeout(() => {
@@ -202,58 +204,49 @@
 					this.btnLoading = false
 				})
 			},
-			initDataFromOrder(options) {
-				let data = options.data
-				let type = options.type
-				
+			initDataFromOrder(data, type) {
+				if (!data || typeof data !== 'object') {
+					return
+				}
 				this.submitForm = data
 				this.submitForm.isDefault = false
-				
+
 				this.formOrder = true
 				this.formType = type
-				
+
 			},
 			initData() {
 				this.currCommunity = this.$store.state.currCommunity;
 				this.userInfo = this.$store.state.userInfo;
-				
-				this.submitForm.name = this.userInfo.userWx.realname
-				this.submitForm.phone = this.userInfo.userWx.phone
+
+				if (this.userInfo && this.userInfo.userWx) {
+					this.submitForm.name = this.userInfo.userWx.realname || ''
+					this.submitForm.phone = this.userInfo.userWx.phone || ''
+				}
 			},
 			chooseLocation(){
 				let that = this
-				if(this.submitForm.lat == '') {
-					uni.chooseLocation({
-						success(res) {
-							console.log(res);
-							that.submitForm.title = res.name
-							that.submitForm.lat = res.latitude
-							that.submitForm.lon = res.longitude
-						},
-						fail(e) {
-							console.log(e);
-						}
-					})
+				let params = {}
+				// 已存在有效经纬度时传入，避免传 null 导致腾讯地图 SDK 报经纬度不合法
+				if (this.submitForm.lat !== '' && this.submitForm.lon !== '' && !isNaN(this.submitForm.lat) && !isNaN(this.submitForm.lon)) {
+					params.latitude = Number(this.submitForm.lat)
+					params.longitude = Number(this.submitForm.lon)
 				}
-				else {
-					uni.chooseLocation({
-						latitude:this.submitForm.lat || null,
-						longitude:this.submitForm.lon || null,
-						success(res) {
-							console.log(res);
-							that.submitForm.title = res.name
-							that.submitForm.lat = res.latitude
-							that.submitForm.lon = res.longitude
-						},
-						fail(e) {
-							console.log(e);
-						}
-					})
-				}
-				
+				uni.chooseLocation({
+					...params,
+					success(res) {
+
+						that.submitForm.title = res.name
+						that.submitForm.lat = res.latitude
+						that.submitForm.lon = res.longitude
+					},
+					fail(e) {
+
+					}
+				})
 			},
 			addressClose(e){
-				console.log(e);
+
 				let str = e.data.addressStr
 				let region1 = e.data.province.name
 				let region2 = e.data.city.name
@@ -264,7 +257,7 @@
 				this.submitForm.lon = lon
 			},
 			addressChange(e) {
-				console.log(e);
+
 				if(e.value.type == 0) {
 					this.queryRegionChildren(e.value.id)
 				}
@@ -279,7 +272,7 @@
 					type:0,
 					parentId:null
 				}).then(res => {
-					console.log(res);
+
 					this.province = res.data
 				}).catch(err => {
 					this.showDanger(err)
@@ -291,7 +284,7 @@
 					type:1,
 					parentId:parentId
 				}).then(res => {
-					console.log(res);
+
 					this.city = res.data
 				}).catch(err => {
 					this.showDanger(err)

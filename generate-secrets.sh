@@ -1,63 +1,41 @@
 #!/bin/bash
+
 # ============================================
-# Fuu-Run 安全密钥生成脚本
-# 用于生成 MySQL 密码、JWT 密钥等敏感配置
-# 使用方法：bash generate-secrets.sh
+# 福U跑腿 - 快速密钥生成工具
+# 用法: ./generate-secrets.sh
+# 作用: 快速生成 MySQL 密码、JWT 密钥等随机安全字符串
+#       仅供参考或手动复制；推荐使用 ./scripts/setup-env.sh 完成完整配置
 # ============================================
 
 set -e
 
-echo "========================================"
-echo "Fuu-Run 安全密钥生成工具"
-echo "========================================"
-echo ""
-
-# 生成 MySQL 密码（24字符随机字符串）
-MYSQL_PWD=$(openssl rand -base64 18 | tr -d '/+' | cut -c1-24)
-echo "MySQL 密码（建议）："
-echo "  MYSQL_PASSWORD=${MYSQL_PWD}"
-echo ""
-
-# 生成 JWT 密钥（32字节 base64）
-JWT_KEY=$(openssl rand -base64 32)
-echo "JWT 密钥（必填）："
-echo "  JWT_SECRET_KEY=${JWT_KEY}"
-echo ""
-
-# 生成 .env 文件
-echo "是否自动生成 .env 文件？ (y/n)"
-read -r answer
-if [[ "$answer" =~ ^[Yy]$ ]]; then
-    cat > .env <<EOF
-# Fuu-Run 生产环境配置
-# 生成时间：$(date '+%Y-%m-%d %H:%M:%S')
-
-MYSQL_PASSWORD=${MYSQL_PWD}
-JWT_SECRET_KEY=${JWT_KEY}
-REDIS_PASSWORD=
-
-WX_APPID=
-WX_SECRET=
-WX_PAY_APPID=
-WX_PAY_MCHID=
-WX_PAY_APIV3KEY=
-WX_PAY_RETURN_URL=http://your-domain.com/notify/payNotify
-WX_PAY_REFUND_URL=http://your-domain.com/notify/refundNotify
-
-AMAP_KEY=
-EMAIL_HOST=
-EMAIL_USER=
-EMAIL_PASS=
-EOF
-    echo ""
-    echo ".env 文件已生成！请编辑填入微信、支付宝、高德等配置。"
-    echo "  文件路径：$(pwd)/.env"
-fi
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
 
 echo ""
 echo "========================================"
-echo "重要提醒："
-echo "1. .env 文件包含敏感信息，请勿提交到 Git！"
-echo "2. 已将 .env 添加到 .gitignore（如未添加请手动添加）"
-echo "3. 生产环境务必修改所有默认密码和密钥"
+echo -e "  ${BLUE}福U跑腿 - 快速密钥生成工具${NC}"
 echo "========================================"
+echo ""
+
+# 生成 MySQL 密码（24 位随机字符串，不含 /+）
+MYSQL_PWD=$(openssl rand -base64 18 2>/dev/null | tr -d '/+' | cut -c1-24)
+echo -e "MySQL 密码建议值："
+echo -e "  ${GREEN}MYSQL_PASSWORD=${MYSQL_PWD}${NC}"
+echo ""
+
+# 生成 JWT 密钥（32 字节 base64）
+JWT_KEY=$(openssl rand -base64 32 2>/dev/null)
+echo -e "JWT 密钥建议值："
+echo -e "  ${GREEN}JWT_SECRET_KEY=${JWT_KEY}${NC}"
+echo ""
+
+echo -e "${YELLOW}提示：${NC}"
+echo "  1. 上述值可直接复制到 deploy/.env 中使用"
+echo "  2. 如需交互式完成全部配置（包括微信、高德等），请运行："
+echo -e "     ${GREEN}./scripts/setup-env.sh${NC}"
+echo "  3. 本工具生成的密钥不会自动写入任何文件"
+echo ""

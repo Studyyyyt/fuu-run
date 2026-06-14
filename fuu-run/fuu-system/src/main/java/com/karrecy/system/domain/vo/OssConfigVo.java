@@ -1,6 +1,7 @@
 package com.karrecy.system.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 
@@ -16,6 +17,7 @@ public class OssConfigVo {
     /**
      * 主建
      */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long ossConfigId;
 
     /**

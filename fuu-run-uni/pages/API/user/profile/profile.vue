@@ -181,13 +181,13 @@ import {getInfo} from "@/request/apis/login.js"
 		},
 		methods: {
 			getPhoneNumber(e) {
-				console.log(e);
+
 				let code = null
 				if(e.detail == undefined) code = e
 				else code = e.detail.code
 				this.btnPhoneLoading = true
 				getBindPhone({phoneCode:code}).then(res => {
-					console.log(res);
+
 					this.getInfo()
 					this.getCanReqPhone()
 				}).catch(err => {
@@ -208,14 +208,14 @@ import {getInfo} from "@/request/apis/login.js"
 				})
 			},
 			oversize(files) {
-				console.log(files);
+
 				uni.showToast({
 					title: '文件大小超出5MB',
 					icon: 'none'
 				})
 			},
 			uploadSuccess(e) {
-				console.log(e);
+
 				let data = e.data.data
 				data = JSON.parse(data)
 				let url = data.data.url
@@ -228,18 +228,18 @@ import {getInfo} from "@/request/apis/login.js"
 			},
 			getCanReqPhone() {
 				getCanReqPhone().then(res => {
-					console.log(res);
+
 					this.showPhoneButton = res.data
 				})
 			},
 			freshUserInfo() {
 				let info = this.$store.state.userInfo;
 				if (!info) {
-					console.log('store中userInfo为空');
+
 					return;
 				}
 				this.userInfo = info;
-				console.log(this.userInfo);
+
 				if (this.userInfo.userWx) {
 					this.updateForm.avatar = this.userInfo.userWx.avatar || '';
 					this.updateForm.nickname = this.userInfo.userWx.nickname || '';

@@ -1,0 +1,22 @@
+# 生产环境配置（profile = prod）
+# 部署时通过 -Dspring.profiles.active=prod 或 SPRING_PROFILES_ACTIVE=prod 激活
+
+# 关闭接口文档
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# 关闭 MyBatis-Plus 控制台 SQL 打印与 banner
+mybatis-plus:
+  configuration:
+    logImpl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+
+# 日志级别：仅输出 WARN 及以上，项目包输出 INFO
+logging:
+  level:
+    root: WARN
+    com.karrecy: INFO

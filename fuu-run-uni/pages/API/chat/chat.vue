@@ -164,7 +164,7 @@
 			}
 		},
 		onLoad(options){
-			console.log("chat onLoad");
+
 			this.skeletonLoading = true
 			const checkOperationStatus = setInterval(() => {
 			  if (this.$store.state.appLaunch) {
@@ -180,14 +180,14 @@
 				  })
 				  this.scrollToBottom()
 				clearInterval(checkOperationStatus);
-				console.log('首页的js文件中的代码执行');
+
 			  }
 			}, 100); // 每100毫秒检查一次状态变化
 		},
 		onReady() {
 			// 监听 WebSocket 消息
 			uni.$on('ws-message', (message) => {
-			  console.log('收到 WebSocket 消息:', message);
+
 			  // 将接收到的消息添加到 messages 中
 			  this.rows.push(message);
 			  this.scrollToBottom()
@@ -202,8 +202,8 @@
 		},
 		methods: {
 			handleScroll(e) {
-				// console.log(e);
-				// console.log(this.scrollTop);
+				// void 0;
+				// void 0;
 				
 				if (e.target.scrollTop === 0 && this.hasMore) {
 					this.pageQuery(); // 滚动到顶部加载新数据
@@ -233,7 +233,7 @@
 				this.msgData.senderId = this.userInfo.uid
 				
 				getInitChat(orderId).then(res => {
-					console.log(res);
+
 					this.chatInitData = res.data
 					this.msgData.recipientIds.push(res.data.adminId)
 					this.msgData.recipientIds.push(res.data.agentId)
@@ -248,7 +248,7 @@
 			},
 			pageQuery() {
 				getPageOrderChat(this.msgData.orderId,this.queryParams).then(res => {
-					console.log(res);
+
 					this.total = res.total
 					let data = res.rows
 					data.reverse()

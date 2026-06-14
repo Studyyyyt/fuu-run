@@ -157,11 +157,11 @@ export default defineConfig({
     //   schemaPath: 'https://gw.alipayobjects.com/os/antfincdn/CA1dOm%2631B/openapi.json',
     //   projectName: 'swagger',
     // },
-    {
-      requestLibPath: "import { request } from 'umi'",
-      schemaPath: 'http://localhost:8081/v3/api-docs',
-      projectName: 'test-swagger',
-    },
+    // {
+    //   requestLibPath: "import { request } from 'umi'",
+    //   schemaPath: 'https://your-domain.com/v3/api-docs',
+    //   projectName: 'swagger',
+    // },
   ],
   mfsu: {
     strategy: 'normal',

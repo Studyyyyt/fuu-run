@@ -49,6 +49,7 @@ const OssForm: React.FC<OssFormProps> = (props) => {
         max={1}
         fieldProps={{
           name: 'file',
+          beforeUpload: () => false,
         }}
         rules={[{ required: true, message: '请选择文件' }]}
       />

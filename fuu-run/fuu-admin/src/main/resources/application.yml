@@ -98,7 +98,8 @@ spring:
     # rewriteBatchedStatements=true 批处理优化 大幅提升批量插入更新删除性能(对数据库有性能损耗 使用批量操作应考虑性能问题)
     url: jdbc:mysql://localhost:3306/fuudb?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true
     username: root
-    password: 你的密码
+    # 本地开发可通过环境变量 MYSQL_PASSWORD 设置；未设置时为空
+    password: ${MYSQL_PASSWORD:}
     type: com.zaxxer.hikari.HikariDataSource
     hikari:
       # 连接池名称
@@ -182,9 +183,8 @@ security:
     # swagger 文档配置
     - /*/api-docs
     - /*/api-docs/**
-    # actuator 监控配置
-    - /actuator
-    - /actuator/**
+    # actuator 健康检查（仅保留 health，其余端点需要登录后才能访问）
+    - /actuator/health
 
 --- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
 spring:
@@ -252,8 +252,8 @@ sa-token:
   is-read-cookie: false
   # token前缀
   token-prefix: "Bearer"
-  # jwt秘钥
-  jwt-secret-key: #你的jwt秘钥
+  # jwt秘钥（生产环境务必通过 JWT_SECRET_KEY 环境变量传入）
+  jwt-secret-key: ${JWT_SECRET_KEY:}
   auto-renew: true
 
 wx:
@@ -268,8 +268,8 @@ wx:
   pay: #微信服务商支付
       appId: #你的appid
       mchId: #你的mchId
-      returnUrl: http://你的域名/notify/payNotify
-      refundUrl: http://你的域名/notify/refundNotify
+      returnUrl: https://smallcherry.cn/notify/payNotify
+      refundUrl: https://smallcherry.cn/notify/refundNotify
 #      returnUrl: https://你的域名/dev/notify/payNotify
 #      refundUrl: https://你的域名/dev/notify/refundNotify
       apiV3Key: #你的apiV3Key

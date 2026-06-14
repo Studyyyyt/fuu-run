@@ -42,6 +42,15 @@ public class WxPayProperties {
      */
     private String refundUrl;
 
+    /**
+     * 微信支付公钥ID（公钥模式下必填）
+     */
+    private String publicKeyId;
+
+    /**
+     * 微信支付公钥文件路径（公钥模式下必填）
+     */
+    private String publicKeyPath;
 
 
 }

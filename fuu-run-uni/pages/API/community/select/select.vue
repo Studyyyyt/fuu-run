@@ -59,7 +59,7 @@
 			this.getList()
 		},
 		onReachBottom() {
-			console.log("214");
+
 			if (this.hasMore) {
 			  this.getList(); // 触底时加载更多
 			}
@@ -68,25 +68,24 @@
 			selectCommunity(e){
 				let community = toRaw(e);
 				getWeatherByAdcode(community.adcode).then(res => {
-					console.log(res);
+
 					this.$store.commit('setWeather',res.data)
 				})
 				uni.setStorageSync("currentCommunity",community);
 				this.$store.commit('setCommunity', community);
-				uni.reLaunch({
-					url:"/pages/tabBar/index/index"
-				})
-				// uni.navigateBack({
-
-				// 	success: function () {
-				// 		const pages = getCurrentPages(); //获取当前页面栈
-				// 		const prevPage = pages[pages.length - 1]; //获取上一个页面实例对象
-				// 		prevPage.onLoad()
-				//     }
-				// });
+				// 判断来源页面，若从下单页跳转则返回，否则回首页
+				const pages = getCurrentPages();
+				const prevPage = pages.length > 1 ? pages[pages.length - 2] : null;
+				if (prevPage && prevPage.route && prevPage.route.includes('order')) {
+					uni.navigateBack();
+				} else {
+					uni.reLaunch({
+						url:"/pages/tabBar/index/index"
+					})
+				}
 			},
 			searchName(){
-				console.log(111);
+
 				this.resizePage();
 				this.getList();
 			},
@@ -102,11 +101,18 @@
 			},
 			getList() {
 				listCommunity(this.queryParams).then(res => {
-					console.log(res);
+
 					this.total = res.total
 					this.rows.push(...res.rows)
 					this.queryParams.pageNum += 1;
 					this.hasMore = res.rows.length > 0
+				}).catch(err => {
+
+					uni.showToast({
+						title: err.msg || '获取小区列表失败',
+						icon: 'none',
+						duration: 2500
+					});
 				})
 			}
 		},

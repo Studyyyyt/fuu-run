@@ -130,7 +130,7 @@
 			}
 		},
 		onLoad() {
-			console.log('onLoad');
+
 			this.initData()
 		},
 		methods: {

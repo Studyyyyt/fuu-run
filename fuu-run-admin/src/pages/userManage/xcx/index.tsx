@@ -347,11 +347,6 @@ const TableList: React.FC = () => {
     }
   };
 
-  const handleRemove = async (selectedRows: API.UserWx[]) => {
-    message.warning('功能暂未实现');
-    return false;
-  };
-
   return (
     <PageContainer>
       <div style={{ marginBottom: 16, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -435,7 +430,7 @@ const TableList: React.FC = () => {
               }
             });
 
-            console.log('查询参数:', cleanParams);
+
 
             const res = await list(cleanParams);
             return {
